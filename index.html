@@ -2,16 +2,98 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- google font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
-    <title>Dev Portfolio</title>
+    <title>Dev Portfolio - Sakibul Islam</title>
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- font awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Prevent theme flash -->
+    <script>
+      (function () {
+        const stored = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        const theme = stored ?? (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <div class="container">
+      <!-- HERO -->
+      <div class="hero">
+        <div>
+          <h1>Aasu Yadav</h1>
+          <p>
+            A passionate <strong>full-stack developer</strong>, dedicated to
+            building innovative products and web applications while delivering
+            high-quality, client-focused solutions.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn">Download Resume</button>
+            <button class="btn secondary">Chat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SKILLS / CONTACT -->
+      <div class="grid-2">
+        <div class="card">
+          <h2>Skills</h2>
+          <div class="skills" id="skillsContainer"></div>
+        </div>
+
+        <div class="card">
+          <h2>Let's connect</h2>
+          <p><strong>Email:</strong> aasyuyadav284@gmail.com</p>
+          <p><strong>Address:</strong> Mumbai, India</p>
+        </div>
+      </div>
+
+      <!-- WORK -->
+      <section>
+        <h2>Work Experience</h2>
+        <div class="work">
+          <div>
+            <strong>The Squirrel</strong>
+            <p>Next.js Developer</p>
+          </div>
+          <span>Nov 2024 – Present</span>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section>
+        <h2>Projects</h2>
+        <div class="projects" id="projectsContainer"></div>
+      </section>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-inner">
+        <span>© 2026 Aasu Yadav</span>
+        <button class="toggle" id="themeToggle" aria-label="Toggle theme">
+          <span id="themeIcon"></span>
+        </button>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
   </body>
 </html>
