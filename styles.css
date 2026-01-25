@@ -72,7 +72,6 @@ button{
   color: var(--text);
 }
 
-/* GRID */
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -87,7 +86,6 @@ button{
   padding: 1.5rem;
 }
 
-/* SKILLS */
 .skills {
   display: flex;
   flex-wrap: wrap;
@@ -102,7 +100,6 @@ button{
   font-size: 0.85rem;
 }
 
-/* WORK */
 section {
   margin-top: 4rem;
 }
@@ -113,7 +110,6 @@ section {
   margin-top: 1.5rem;
 }
 
-/* PROJECTS */
 .projects {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -130,7 +126,6 @@ section {
   margin-top: 0.8rem;
 }
 
-/* FOOTER */
 footer {
   border-top: 1px solid var(--border);
   margin-top: 4rem;
