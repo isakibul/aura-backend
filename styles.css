@@ -100,6 +100,22 @@ button{
   font-size: 0.85rem;
 }
 
+.socials {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.socials a {
+  color: var(--text);
+  font-size: 1.2rem;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.socials a:hover {
+  opacity: 0.7;
+}
+
 section {
   margin-top: 4rem;
 }
@@ -143,14 +159,18 @@ footer {
 .toggle {
   border: 1px solid var(--border);
   background: var(--card);
-  padding: 0.45rem 0.6rem;
+  padding: 0.5rem 0.5rem;
   border-radius: 10px;
   cursor: pointer;
   color: var(--text);
-  font-size: 1rem;
+  font-size: 1.2rem;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.toggle i {
+  transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
 

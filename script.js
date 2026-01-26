@@ -31,10 +31,16 @@ const toggleBtn = document.getElementById("themeToggle");
 const themeIcon = document.getElementById("themeIcon");
 
 function updateThemeIcon(theme) {
-  themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+  if (theme === "dark") {
+    themeIcon.classList.remove("fa-moon");
+    themeIcon.classList.add("fa-sun");
+  } else {
+    themeIcon.classList.remove("fa-sun");
+    themeIcon.classList.add("fa-moon");
+  }
 }
 
-// Initial icon sync on page load
+// Sync icon on page load
 updateThemeIcon(document.documentElement.getAttribute("data-theme"));
 
 toggleBtn.addEventListener("click", () => {

@@ -7,6 +7,7 @@ export const skills = [
   "Tailwind CSS",
   "AWS",
   "AI",
+  "Docker",
 ];
 
 export const projects = [
