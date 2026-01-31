@@ -16,12 +16,14 @@
   --accent: #ffffff;
 }
 
+/* RESET */
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  margin: 0;
   font-family: "Space Grotesk", sans-serif;
   background: var(--bg);
   color: var(--text);
@@ -39,20 +41,25 @@ p {
   line-height: 1.6;
 }
 
-button{
-    font-family: "Space Grotesk", sans-serif;
+button {
+  font-family: "Space Grotesk", sans-serif;
 }
+
+/* ================= HERO ================= */
 
 .hero {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 2rem;
+  gap: 2.5rem;
 }
 
-.hero-photo img {
-  border-radius: 5px;
-  border: 1px solid var(--border);
+.hero-text {
+  flex: 1;
+  max-width: 65%;
+}
+
+.hero-text h1 {
+  font-size: 2.5rem;
 }
 
 .hero-actions {
@@ -60,6 +67,23 @@ button{
   display: flex;
   gap: 1rem;
 }
+
+.hero-photo {
+  flex: 1;
+  max-width: 35%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hero-photo img {
+  max-width: 260px;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+/* ================= BUTTONS ================= */
 
 .btn {
   padding: 0.6rem 1.2rem;
@@ -76,12 +100,16 @@ button{
   color: var(--text);
 }
 
+/* ================= GRID ================= */
+
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1.5rem;
   margin-top: 3rem;
 }
+
+/* ================= CARD ================= */
 
 .card {
   background: var(--card);
@@ -104,6 +132,8 @@ button{
   font-size: 0.85rem;
 }
 
+/* ================= SOCIAL ================= */
+
 .socials {
   display: flex;
   gap: 1rem;
@@ -118,7 +148,10 @@ button{
 
 .socials a:hover {
   opacity: 0.7;
+  transform: translateY(-2px);
 }
+
+/* ================= SECTIONS ================= */
 
 section {
   margin-top: 4rem;
@@ -127,8 +160,11 @@ section {
 .work {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   margin-top: 1.5rem;
 }
+
+/* ================= PROJECTS ================= */
 
 .projects {
   display: grid;
@@ -146,6 +182,8 @@ section {
   margin-top: 0.8rem;
 }
 
+/* ================= FOOTER ================= */
+
 footer {
   border-top: 1px solid var(--border);
   margin-top: 4rem;
@@ -157,13 +195,14 @@ footer {
   padding: 1.5rem;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   color: var(--muted);
 }
 
 .toggle {
   border: 1px solid var(--border);
   background: var(--card);
-  padding: 0.5rem 0.5rem;
+  padding: 0.5rem;
   border-radius: 10px;
   cursor: pointer;
   color: var(--text);
@@ -177,10 +216,32 @@ footer {
   transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
+/* ================= RESPONSIVE ================= */
 
 @media (max-width: 900px) {
   .grid-2,
   .projects {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    flex-direction: column-reverse;
+    text-align: center;
+  }
+
+  .hero-text,
+  .hero-photo {
+    max-width: 100%;
+  }
+
+  .hero-photo {
+    justify-content: center;
+  }
+
+  .hero-actions {
+    justify-content: center;
+    flex-wrap: wrap;
   }
 }
