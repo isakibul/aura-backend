@@ -16,7 +16,6 @@
   --accent: #ffffff;
 }
 
-/* RESET */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -44,8 +43,6 @@ p {
 button {
   font-family: "Space Grotesk", sans-serif;
 }
-
-/* ================= HERO ================= */
 
 .hero {
   display: flex;
@@ -83,8 +80,6 @@ button {
   border: 1px solid var(--border);
 }
 
-/* ================= BUTTONS ================= */
-
 .btn {
   padding: 0.6rem 1.2rem;
   border-radius: 10px;
@@ -100,16 +95,12 @@ button {
   color: var(--text);
 }
 
-/* ================= GRID ================= */
-
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1.5rem;
   margin-top: 3rem;
 }
-
-/* ================= CARD ================= */
 
 .card {
   background: var(--card);
@@ -132,8 +123,6 @@ button {
   font-size: 0.85rem;
 }
 
-/* ================= SOCIAL ================= */
-
 .socials {
   display: flex;
   gap: 1rem;
@@ -151,8 +140,6 @@ button {
   transform: translateY(-2px);
 }
 
-/* ================= SECTIONS ================= */
-
 section {
   margin-top: 4rem;
 }
@@ -163,8 +150,6 @@ section {
   align-items: center;
   margin-top: 1.5rem;
 }
-
-/* ================= PROJECTS ================= */
 
 .projects {
   display: grid;
@@ -181,8 +166,6 @@ section {
 .project h3 {
   margin-top: 0.8rem;
 }
-
-/* ================= FOOTER ================= */
 
 footer {
   border-top: 1px solid var(--border);
@@ -215,8 +198,6 @@ footer {
 .toggle i {
   transition: transform 0.25s ease, opacity 0.25s ease;
 }
-
-/* ================= RESPONSIVE ================= */
 
 @media (max-width: 900px) {
   .grid-2,
