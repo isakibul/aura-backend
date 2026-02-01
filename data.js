@@ -12,12 +12,6 @@ export const skills = [
 
 export const projects = [
   {
-    title: "T4.Chat",
-    description: "AI powered chat platform.",
-    image:
-      "https://www.techsmith.com/wp-content/uploads/2023/08/What-are-High-Resolution-Images.png",
-  },
-  {
     title: "Huminex",
     description: "AI recruiting platform.",
     image:
