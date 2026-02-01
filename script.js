@@ -23,10 +23,6 @@ projects.forEach((project) => {
   projectsContainer.appendChild(div);
 });
 
-/* ======================
-   THEME TOGGLE
-====================== */
-
 const toggleBtn = document.getElementById("themeToggle");
 const themeIcon = document.getElementById("themeIcon");
 
@@ -40,7 +36,6 @@ function updateThemeIcon(theme) {
   }
 }
 
-// Sync icon on page load
 updateThemeIcon(document.documentElement.getAttribute("data-theme"));
 
 toggleBtn.addEventListener("click", () => {
