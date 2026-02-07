@@ -5,9 +5,6 @@ export const skills = [
   "Node.js",
   "MongoDB",
   "Tailwind CSS",
-  "AWS",
-  "AI",
-  "Docker",
 ];
 
 export const projects = [
