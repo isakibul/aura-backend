@@ -3,6 +3,7 @@ export const skills = [
   "React",
   "TypeScript",
   "Node.js",
+  "Express.js",
   "MongoDB",
   "Tailwind CSS",
 ];
