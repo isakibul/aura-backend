@@ -177,6 +177,12 @@ section {
   margin-top: 0.8rem;
 }
 
+.project.card {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
 footer {
   border-top: 1px solid var(--border);
   margin-top: 4rem;
