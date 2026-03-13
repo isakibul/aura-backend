@@ -1,4 +1,5 @@
 export const skills = [
+  "JavaScript",
   "TypeScript",
   "Node.js",
   "Express.js",
@@ -6,7 +7,6 @@ export const skills = [
   "PostgreSQL",
   "Next.js",
   "React",
-  "Tailwind CSS",
 ];
 
 export const projects = [
