@@ -89,6 +89,8 @@ button {
   cursor: pointer;
   font-weight: 600;
   transition: opacity 0.2s ease;
+  text-decoration: none;
+  display: inline-block;
 }
 
 .btn:hover {
