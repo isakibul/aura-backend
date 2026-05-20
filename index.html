@@ -57,57 +57,6 @@
         padding: 0 2rem;
       }
 
-      /* ── Nav ── */
-      nav {
-        position: sticky;
-        top: 0;
-        z-index: 100;
-        background: rgba(250, 250, 250, 0.85);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--border);
-      }
-
-      .nav-inner {
-        max-width: 1040px;
-        margin: 0 auto;
-        padding: 0 2rem;
-        height: 56px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .nav-logo {
-        font-family: "DM Mono", monospace;
-        font-size: 0.8rem;
-        font-weight: 500;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--text);
-        text-decoration: none;
-      }
-
-      .nav-links {
-        display: flex;
-        gap: 2rem;
-        list-style: none;
-      }
-
-      .nav-links a {
-        font-size: 0.8rem;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--muted);
-        text-decoration: none;
-        transition: color 0.15s;
-      }
-
-      .nav-links a:hover {
-        color: var(--text);
-      }
-
       /* ── Hero ── */
       .hero {
         padding: 6rem 0 5rem;
@@ -583,29 +532,6 @@
         text-transform: uppercase;
       }
 
-      /* ── Footer ── */
-      footer {
-        border-top: 1px solid var(--border);
-        background: var(--surface);
-      }
-
-      .footer-inner {
-        max-width: 720px;
-        margin: 0 auto;
-        padding: 1.5rem 2rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-      }
-
-      .footer-copy {
-        font-family: "DM Mono", monospace;
-        font-size: 0.72rem;
-        color: var(--subtle);
-        letter-spacing: 0.06em;
-      }
-
       /* ── Responsive ── */
       @media (max-width: 768px) {
         .hero {
@@ -625,10 +551,6 @@
 
         .projects-grid {
           grid-template-columns: 1fr;
-        }
-
-        .nav-links {
-          display: none;
         }
 
         /* Smaller skill tags */
@@ -701,18 +623,6 @@
     </style>
   </head>
   <body>
-    <!-- Nav -->
-    <nav>
-      <div class="nav-inner">
-        <a href="#" class="nav-logo">SI.</a>
-        <ul class="nav-links">
-          <li><a href="#about">About</a></li>
-          <li><a href="#experience">Experience</a></li>
-          <li><a href="#projects">Projects</a></li>
-        </ul>
-      </div>
-    </nav>
-
     <div class="site-wrapper">
       <!-- Hero -->
       <header class="hero">
@@ -825,13 +735,6 @@
         <div class="projects-grid" id="projectsContainer"></div>
       </section>
     </div>
-
-    <!-- Footer -->
-    <footer>
-      <div class="footer-inner">
-        <span class="footer-copy">© 2026 · Sakibul Islam</span>
-      </div>
-    </footer>
 
     <script
       data-cfasync="false"
