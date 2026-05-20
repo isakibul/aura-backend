@@ -208,7 +208,7 @@
 
       .avatar-badge {
         position: absolute;
-        bottom: 0; /* sits within the padded area, fully visible */
+        bottom: 0;
         right: -10px;
         background: var(--accent);
         color: var(--accent-text);
@@ -590,12 +590,13 @@
       }
 
       .footer-inner {
-        max-width: 1040px;
+        max-width: 720px;
         margin: 0 auto;
         padding: 1.5rem 2rem;
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
+        text-align: center;
       }
 
       .footer-copy {
@@ -603,22 +604,6 @@
         font-size: 0.72rem;
         color: var(--subtle);
         letter-spacing: 0.06em;
-      }
-
-      .footer-back {
-        font-family: "DM Mono", monospace;
-        font-size: 0.72rem;
-        color: var(--subtle);
-        text-decoration: none;
-        letter-spacing: 0.06em;
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-        transition: color 0.15s;
-      }
-
-      .footer-back:hover {
-        color: var(--text);
       }
 
       /* ── Responsive ── */
@@ -644,12 +629,6 @@
 
         .nav-links {
           display: none;
-        }
-
-        .footer-inner {
-          flex-direction: column;
-          gap: 0.5rem;
-          text-align: center;
         }
 
         /* Smaller skill tags */
@@ -851,10 +830,6 @@
     <footer>
       <div class="footer-inner">
         <span class="footer-copy">© 2026 · Sakibul Islam</span>
-        <a href="#" class="footer-back"
-          >Back to top
-          <i class="fa-solid fa-arrow-up" style="font-size: 0.8em"></i
-        ></a>
       </div>
     </footer>
 
