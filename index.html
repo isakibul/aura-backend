@@ -27,7 +27,6 @@
         --border-strong: #d1d5db;
         --accent: #0a0a0a;
         --accent-text: #ffffff;
-        --rule: #000000;
       }
 
       *,
@@ -141,7 +140,6 @@
       .avatar-frame {
         position: relative;
         width: 160px;
-        /* Add bottom padding to prevent badge overflow clipping */
         padding-bottom: 18px;
       }
 
@@ -213,6 +211,14 @@
         border: 1.5px solid transparent;
       }
 
+      .btn-icon-download {
+        font-size: 0.75em;
+      }
+
+      .btn-icon-chat {
+        font-size: 0.9em;
+      }
+
       .btn-primary {
         background: var(--accent);
         color: var(--accent-text);
@@ -254,14 +260,6 @@
       }
       section:last-of-type {
         border-bottom: none;
-      }
-
-      section h2 {
-        font-family: "Abril Fatface", cursive;
-        font-size: 2rem;
-        font-weight: 400;
-        letter-spacing: -0.01em;
-        margin-bottom: 2rem;
       }
 
       /* ── About grid ── */
@@ -377,13 +375,17 @@
         font-size: 0.8rem;
       }
 
-      .contact-row strong {
+      .contact-row a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .contact-row a:hover {
         color: var(--text);
       }
 
       /* ── Experience ── */
       .experience-item {
-        position: relative;
         display: grid;
         grid-template-columns: 1fr auto;
         align-items: center;
@@ -538,18 +540,6 @@
         line-height: 1.55;
       }
 
-      .project-arrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3rem;
-        margin-top: 0.75rem;
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: var(--text);
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-      }
-
       /* ── Responsive ── */
       @media (max-width: 768px) {
         .hero {
@@ -657,13 +647,16 @@
           </p>
           <h1>Backend-focused<br /><em>Full-Stack</em><br />Developer.</h1>
           <p class="hero-desc">
-            Building robust, scalable web applications with clean architecture
-            and thoughtful engineering. Dedicated to delivering high-quality,
-            client-focused solutions.
+            Skilled in designing and building scalable, high-performance web
+            applications following industry best practices, with experience in
+            <strong>AI Integration</strong>.
           </p>
           <div class="hero-actions">
             <a href="#" class="btn btn-primary">
-              <i class="fa-solid fa-download" style="font-size: 0.75em"></i>
+              <i
+                class="fa-solid fa-download btn-icon-download"
+                aria-hidden="true"
+              ></i>
               Download Resume
             </a>
             <a
@@ -672,7 +665,10 @@
               rel="noopener noreferrer"
               class="btn btn-outline"
             >
-              <i class="fa-brands fa-whatsapp" style="font-size: 0.9em"></i>
+              <i
+                class="fa-brands fa-whatsapp btn-icon-chat"
+                aria-hidden="true"
+              ></i>
               Chat on WhatsApp
             </a>
           </div>
@@ -705,7 +701,7 @@
                 class="social-link"
                 aria-label="GitHub"
               >
-                <i class="fa-brands fa-github"></i>
+                <i class="fa-brands fa-github" aria-hidden="true"></i>
               </a>
               <a
                 href="https://www.linkedin.com/in/isakibul/"
@@ -714,7 +710,7 @@
                 class="social-link"
                 aria-label="LinkedIn"
               >
-                <i class="fa-brands fa-linkedin-in"></i>
+                <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
               </a>
               <a
                 href="https://www.instagram.com/_itsakib_/"
@@ -723,17 +719,15 @@
                 class="social-link"
                 aria-label="Instagram"
               >
-                <i class="fa-brands fa-instagram"></i>
+                <i class="fa-brands fa-instagram" aria-hidden="true"></i>
               </a>
             </div>
             <div class="contact-row">
-              <i class="fa-solid fa-envelope"></i>
-              <span href="mailto:isakibul108@gmail.com"
-                >isakibul108@gmail.com</span
-              >
+              <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+              <a href="mailto:isakibul108@gmail.com">isakibul108@gmail.com</a>
             </div>
             <div class="contact-row">
-              <i class="fa-solid fa-location-dot"></i>
+              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
               <span>Bogura, Bangladesh</span>
             </div>
           </div>
@@ -761,10 +755,6 @@
       </section>
     </div>
 
-    <script
-      data-cfasync="false"
-      src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"
-    ></script>
     <script>
       const skills = [
         { name: "JavaScript", icon: "fa-brands fa-js" },
