@@ -455,7 +455,7 @@
       /* ── Projects ── */
       .projects-grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 1.25rem;
       }
 
@@ -464,9 +464,10 @@
         border: 1px solid var(--border);
         border-radius: 10px;
         overflow: hidden;
-        text-decoration: none;
         color: inherit;
-        display: block;
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
         transition: all 0.2s ease;
       }
 
@@ -525,19 +526,83 @@
       }
 
       .project-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
         padding: 1.1rem 1.25rem 1.25rem;
       }
 
       .project-body h3 {
-        font-size: 0.9rem;
+        font-size: 0.98rem;
         font-weight: 700;
         margin-bottom: 0.3rem;
+      }
+
+      .project-subtitle {
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1.5;
+        margin-bottom: 0.65rem;
+        min-height: 2.35rem;
       }
 
       .project-body p {
         font-size: 0.8rem;
         color: var(--muted);
         line-height: 1.55;
+        min-height: 7.45rem;
+      }
+
+      .project-tags,
+      .project-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        align-items: flex-start;
+      }
+
+      .project-tags {
+        align-content: flex-start;
+        margin-top: 0.9rem;
+        min-height: 4rem;
+      }
+
+      .project-tag,
+      .project-action {
+        font-family: "DM Mono", monospace;
+        font-size: 0.62rem;
+        font-weight: 500;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .project-tag {
+        color: var(--muted);
+        background: #f3f4f6;
+        padding: 0.28rem 0.55rem;
+      }
+
+      .project-actions {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+      }
+
+      .project-action {
+        display: inline-flex;
+        align-items: center;
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+        padding: 0.32rem 0.6rem;
+        text-decoration: none;
+        transition:
+          border-color 0.15s ease,
+          transform 0.15s ease;
+      }
+
+      .project-action:hover {
+        border-color: var(--text);
+        transform: translateY(-1px);
       }
 
       /* ── Responsive ── */
@@ -559,6 +624,15 @@
 
         .projects-grid {
           grid-template-columns: 1fr;
+        }
+
+        .project-body p {
+          min-height: auto;
+        }
+
+        .project-subtitle,
+        .project-tags {
+          min-height: auto;
         }
 
         /* Smaller skill tags */
@@ -652,12 +726,17 @@
             <strong>AI Integration</strong>.
           </p>
           <div class="hero-actions">
-            <a href="#" class="btn btn-primary">
+            <a
+              href="https://drive.google.com/drive/folders/1gCXCl1-Htps8BKLS_biQW45tDT1CYQzI?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
               <i
                 class="fa-solid fa-download btn-icon-download"
                 aria-hidden="true"
               ></i>
-              Download Resume
+              Checkout Resume
             </a>
             <a
               href="https://wa.me/8801780775100"
@@ -750,7 +829,7 @@
 
       <!-- Projects -->
       <section id="projects">
-        <h3 class="section-label">Work Experience</h3>
+        <h3 class="section-label">Projects</h3>
         <div class="projects-grid" id="projectsContainer"></div>
       </section>
     </div>
@@ -773,27 +852,65 @@
 
       const projects = [
         {
-          title: "Portfolio Builder",
+          title: "Hirenova",
+          subtitle:
+            "AI Powered Job Platform for Jobseekers, Recruiters, and Hiring Teams",
           description:
-            "A tool to create and publish developer portfolios with ease.",
+            "Built an AI-powered job platform with intelligent job matching, resume analysis, candidate discovery, application tracking, collaborative hiring workflows, role-based dashboards, job and company management, recruiter tools, team-based hiring pipelines, and AI-driven recruitment insights.",
           image:
-            "https://images.unsplash.com/photo-1487014679447-9f8336841d58?w=600&q=80",
-          link: "https://github.com/isakibul",
+            "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=900&q=80",
+          tags: [
+            "AI Integration",
+            "Job Matching",
+            "Resume Analysis",
+            "Dashboards",
+          ],
+          actions: [
+            {
+              label: "Github",
+              href: "https://github.com/isakibul/hirenova",
+            },
+            {
+              label: "Demo Video",
+              href: "https://drive.google.com/file/d/1qwM0Lz8Ye3NYiy6E7D7iiVZc-pfKj7qa/view?usp=sharing",
+            },
+            {
+              label: "Architecture",
+              href: "https://drive.google.com/drive/folders/1aqahdStH36a7gP9BclHR0-5gCLp2S41e?usp=sharing",
+            },
+          ],
         },
         {
-          title: "E-commerce Platform",
+          title: "E-Commerce Microservice",
+          subtitle:
+            "Dockerized micro-service backend system with Kong API Gateway, Keycloak, PostgreSQL, Redis, and RabbitMQ",
           description:
-            "Full-stack e-commerce solution with payment integration.",
+            "Built a production-aware e-commerce microservice platform with seven Node.js backend services for auth, users, products, inventory, cart, orders, and email. The system uses Kong as the public API gateway, Keycloak for JWT/OIDC auth, PostgreSQL for data, Redis for cart workflows, and RabbitMQ for asynchronous messaging.",
           image:
-            "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&q=80",
-          link: "https://github.com/isakibul",
-        },
-        {
-          title: "Task Manager",
-          description: "Collaborative productivity app with real-time sync.",
-          image:
-            "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=600&q=80",
-          link: "https://github.com/isakibul",
+            "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=900&q=80",
+          tags: [
+            "Node.js",
+            "Kong",
+            "Keycloak",
+            "PostgreSQL",
+            "Redis",
+            "RabbitMQ",
+            "Docker",
+          ],
+          actions: [
+            {
+              label: "Github",
+              href: "https://github.com/isakibul/e-commerce-microservice",
+            },
+            {
+              label: "Demo Video",
+              href: "https://drive.google.com/file/d/1T95iineGlWydK3CduVEZofXhPHUfkjMO/view?usp=sharing",
+            },
+            {
+              label: "Architecture",
+              href: "https://drive.google.com/drive/folders/1Rs0YtJOApOBfZejPKbC-RByMHgTIC2jN?usp=sharing",
+            },
+          ],
         },
       ];
 
@@ -811,18 +928,25 @@
       document.getElementById("projectsContainer").innerHTML = projects
         .map(
           (p) => `
-          <a href="${p.link}" target="_blank" rel="noopener noreferrer" class="project-card">
+          <article class="project-card">
             <div class="project-img-wrap">
               <img src="${p.image}" alt="${p.title}" loading="lazy" />
               <div class="project-overlay">
-                <i class="fa-solid fa-arrow-up-right-from-square project-overlay-icon"></i>
+                <i class="fa-solid fa-code project-overlay-icon"></i>
               </div>
             </div>
             <div class="project-body">
               <h3>${p.title}</h3>
+              <div class="project-subtitle">${p.subtitle}</div>
               <p>${p.description}</p>
+              <div class="project-tags">
+                ${p.tags.map((tag) => `<span class="project-tag">${tag}</span>`).join("")}
+              </div>
+              <div class="project-actions" aria-label="${p.title} links">
+                ${p.actions.map((action) => `<a class="project-action" href="${action.href}" target="_blank" rel="noopener noreferrer">${action.label}</a>`).join("")}
+              </div>
             </div>
-          </a>
+          </article>
         `,
         )
         .join("");
