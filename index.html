@@ -605,6 +605,17 @@
         transform: translateY(-1px);
       }
 
+      .project-action.is-disabled {
+        color: var(--muted);
+        cursor: default;
+        opacity: 0.72;
+      }
+
+      .project-action.is-disabled:hover {
+        border-color: var(--border-strong);
+        transform: none;
+      }
+
       /* ── Responsive ── */
       @media (max-width: 768px) {
         .hero {
@@ -755,7 +766,7 @@
 
         <div class="hero-photo">
           <div class="avatar-frame">
-            <img src="public/logo-mine.png" alt="Sakibul Islam" />
+            <img src="public/logo.png" alt="Sakibul Islam" />
             <span class="avatar-badge">
               <span class="badge-dot"></span>Open to opportunities
             </span>
@@ -919,7 +930,7 @@
           description:
             "Built a full-stack event management platform using Next.js for client and server-side features with MongoDB for persistent event data. The platform supports event discovery, management workflows, and a streamlined experience for organizing and browsing events.",
           image:
-            "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&q=80",
+            "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=900&q=80",
           tags: ["Next.js", "MongoDB", "Full Stack", "Event Management"],
           actions: [
             {
@@ -939,12 +950,16 @@
           description:
             "Built a social media and content sharing platform motivated by Instagram, using React.js, Firebase, and related frontend tools to support a modern content-driven user experience.",
           image:
-            "https://images.unsplash.com/photo-1611162618071-b39a2ec055fb?w=900&q=80",
+            "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=900&q=80",
           tags: ["React.js", "Firebase", "Social Media", "Content Sharing"],
           actions: [
             {
               label: "Github",
               href: "https://github.com/isakibul/nextverse",
+            },
+            {
+              label: "Demo",
+              href: "",
             },
           ],
         },
@@ -979,7 +994,13 @@
                 ${p.tags.map((tag) => `<span class="project-tag">${tag}</span>`).join("")}
               </div>
               <div class="project-actions" aria-label="${p.title} links">
-                ${p.actions.map((action) => `<a class="project-action" href="${action.href}" target="_blank" rel="noopener noreferrer">${action.label}</a>`).join("")}
+                ${p.actions
+                  .map((action) =>
+                    action.href
+                      ? `<a class="project-action" href="${action.href}" target="_blank" rel="noopener noreferrer">${action.label}</a>`
+                      : `<span class="project-action is-disabled" aria-disabled="true">${action.label}</span>`,
+                  )
+                  .join("")}
               </div>
             </div>
           </article>
