@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -18,15 +18,17 @@
     />
     <style>
       :root {
-        --bg: #fafafa;
+        --bg: #f7f8fa;
         --surface: #ffffff;
-        --text: #0a0a0a;
-        --muted: #6b7280;
-        --subtle: #9ca3af;
-        --border: #e5e7eb;
-        --border-strong: #d1d5db;
-        --accent: #0a0a0a;
+        --surface-muted: #f3f4f6;
+        --text: #111827;
+        --muted: #4b5563;
+        --subtle: #6b7280;
+        --border: #e6e8ec;
+        --border-strong: #cbd5e1;
+        --accent: #111827;
         --accent-text: #ffffff;
+        --shadow-soft: 0 16px 40px rgba(17, 24, 39, 0.06);
       }
 
       *,
@@ -53,12 +55,12 @@
       .site-wrapper {
         max-width: 1040px;
         margin: 0 auto;
-        padding: 2.5rem 2rem 0;
+        padding: 2rem 2rem 0;
       }
 
       /* ── Hero ── */
       .hero {
-        padding: 4rem 0 4.5rem;
+        padding: 4.5rem 0 4.75rem;
         display: grid;
         grid-template-columns: 1fr auto;
         gap: 4rem;
@@ -79,7 +81,7 @@
 
       .hero-eyebrow {
         font-family: "DM Mono", monospace;
-        font-size: 0.75rem;
+        font-size: 0.72rem;
         font-weight: 500;
         letter-spacing: 0.12em;
         text-transform: uppercase;
@@ -99,18 +101,17 @@
       }
 
       .hero h1 {
-        font-family: "Abril Fatface", cursive;
-        font-size: clamp(2.6rem, 5.5vw, 3.8rem);
-        font-weight: 400;
-        line-height: 1.1;
-        letter-spacing: -0.01em;
+        font-size: clamp(2.4rem, 5vw, 3.65rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: 0;
         margin-bottom: 1.5rem;
       }
 
       .hero h1 em {
         font-style: normal;
-        font-weight: 400;
-        color: var(--muted);
+        font-weight: 700;
+        color: var(--text);
       }
 
       .hero-desc {
@@ -149,7 +150,7 @@
         border-radius: 4px;
         display: block;
         border: 1px solid var(--border-strong);
-        filter: grayscale(15%);
+        filter: grayscale(35%);
       }
 
       .avatar-badge {
@@ -163,7 +164,7 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
         padding: 0.35rem 0.55rem;
-        border-radius: 4px;
+        border-radius: 3px;
         white-space: nowrap;
         display: inline-flex;
         align-items: center;
@@ -198,16 +199,16 @@
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
-        padding: 0.65rem 1.35rem;
-        border-radius: 6px;
+        padding: 0.68rem 1.25rem;
+        border-radius: 4px;
         font-family: "Manrope", sans-serif;
         font-size: 0.82rem;
         font-weight: 700;
         letter-spacing: 0.04em;
         text-decoration: none;
         cursor: pointer;
-        transition: all 0.15s ease;
-        border: 1.5px solid transparent;
+        transition: all 0.16s ease;
+        border: 1px solid transparent;
       }
 
       .btn-icon-download {
@@ -225,10 +226,10 @@
       }
 
       .btn-primary:hover {
-        background: #222;
-        border-color: #222;
+        background: #1f2937;
+        border-color: #1f2937;
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 8px 20px rgba(17, 24, 39, 0.14);
       }
 
       .btn-outline {
@@ -271,12 +272,14 @@
         top: 0;
         z-index: 10;
         display: flex;
-        gap: 0.5rem;
-        padding: 0.65rem 0;
-        margin-bottom: 1.5rem;
-        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        gap: 0.35rem;
+        padding: 0.5rem;
+        margin-bottom: 1.75rem;
+        background: color-mix(in srgb, var(--surface) 90%, transparent);
         backdrop-filter: blur(14px);
-        border-bottom: 1px solid var(--border);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: var(--shadow-soft);
         overflow-x: auto;
       }
 
@@ -285,11 +288,12 @@
         align-items: center;
         justify-content: center;
         gap: 0.45rem;
-        min-height: 38px;
+        flex: 1;
+        min-height: 40px;
         padding: 0 1rem;
-        border: 1px solid var(--border-strong);
-        border-radius: 7px;
-        background: var(--surface);
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: transparent;
         color: var(--muted);
         font-family: "Manrope", sans-serif;
         font-size: 0.78rem;
@@ -312,8 +316,8 @@
 
       .tab-button:hover {
         color: var(--text);
-        border-color: var(--text);
-        transform: translateY(-1px);
+        border-color: var(--border);
+        background: var(--surface-muted);
       }
 
       .tab-button:focus-visible {
@@ -325,7 +329,7 @@
         background: var(--accent);
         border-color: var(--accent);
         color: var(--accent-text);
-        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+        box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
       }
 
       .tab-panel {
@@ -349,8 +353,9 @@
       .info-card {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 10px;
+        border-radius: 6px;
         padding: 1.5rem;
+        box-shadow: var(--shadow-soft);
       }
 
       .info-card h3 {
@@ -358,7 +363,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--muted);
+        color: var(--text);
         margin-bottom: 1rem;
       }
 
@@ -374,13 +379,12 @@
         align-items: center;
         gap: 0.35rem;
         padding: 0.34rem 0.68rem;
-        border-radius: 7px;
+        border-radius: 4px;
         border: 1px solid var(--border-strong);
         font-size: 0.74rem;
         font-weight: 700;
         color: var(--text);
-        background: linear-gradient(180deg, #ffffff, #f9fafb);
-        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.04);
+        background: var(--surface);
         transition:
           transform 0.15s ease,
           border-color 0.15s ease,
@@ -397,8 +401,7 @@
 
       .skill-tag:hover {
         border-color: var(--accent);
-        transform: translateY(-2px);
-        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1);
+        transform: translateY(-1px);
       }
 
       .skill-tag:hover i {
@@ -415,7 +418,7 @@
       .social-link {
         width: 38px;
         height: 38px;
-        border-radius: 8px;
+        border-radius: 5px;
         border: 1px solid var(--border-strong);
         display: inline-flex;
         align-items: center;
@@ -432,7 +435,7 @@
         color: var(--accent-text);
         border-color: var(--accent);
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
       }
 
       .contact-row {
@@ -471,19 +474,20 @@
       .project-card {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 10px;
+        border-radius: 6px;
         overflow: hidden;
         color: inherit;
         display: flex;
         flex-direction: column;
         min-height: 100%;
         transition: all 0.2s ease;
+        box-shadow: var(--shadow-soft);
       }
 
       .project-card:hover {
         border-color: var(--border-strong);
-        transform: translateY(-3px);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+        transform: translateY(-2px);
+        box-shadow: 0 20px 42px rgba(17, 24, 39, 0.1);
       }
 
       .project-img-wrap {
@@ -587,7 +591,7 @@
 
       .project-tag {
         color: var(--muted);
-        background: #f3f4f6;
+        background: var(--surface-muted);
         padding: 0.28rem 0.55rem;
       }
 
@@ -653,9 +657,13 @@
         .tabs-nav {
           margin: 0 -2rem 1.25rem;
           padding: 0.65rem 2rem;
+          border-left: none;
+          border-right: none;
+          border-radius: 0;
         }
 
         .tab-button {
+          flex: 0 0 auto;
           min-height: 36px;
           padding: 0 0.85rem;
           font-size: 0.72rem;
@@ -757,13 +765,15 @@
           <header class="hero">
             <div class="hero-content">
               <p class="hero-eyebrow">
-                <span class="status-dot"></span>I am Sakibul Islam
+                <span class="status-dot"></span>Sakibul Islam
               </p>
-              <h1>Backend-focused<br /><em>Full-Stack</em><br />Developer.</h1>
+              <h1>
+                Backend-Focused<br /><em>Full-Stack</em><br />Developer
+              </h1>
               <p class="hero-desc">
-                Skilled in designing and building scalable, high-performance web
-                applications following industry best practices, with experience
-                in <strong>AI Integration</strong>.
+                I design and develop scalable, maintainable web applications
+                with a focus on backend architecture, API design, and applied
+                <strong>AI integration</strong>.
               </p>
               <div class="hero-actions">
                 <a
@@ -776,7 +786,7 @@
                     class="fa-solid fa-download btn-icon-download"
                     aria-hidden="true"
                   ></i>
-                  Checkout Resume
+                  View Resume
                 </a>
                 <a
                   href="https://wa.me/8801780775100"
@@ -788,7 +798,7 @@
                     class="fa-brands fa-whatsapp btn-icon-chat"
                     aria-hidden="true"
                   ></i>
-                  Chat on WhatsApp
+                  Contact via WhatsApp
                 </a>
               </div>
             </div>
@@ -797,7 +807,7 @@
               <div class="avatar-frame">
                 <img src="public/logo.png" alt="Sakibul Islam" />
                 <span class="avatar-badge">
-                  <span class="badge-dot"></span>Open to opportunities
+                  <span class="badge-dot"></span>Available for roles
                 </span>
               </div>
             </div>
@@ -814,11 +824,11 @@
         >
           <div class="about-grid">
             <div class="info-card">
-              <h3>Tools &amp; Technologies</h3>
+              <h3>Technical Capabilities</h3>
               <div class="skills-grid" id="skillsContainer"></div>
             </div>
             <div class="info-card">
-              <h3>Let's Connect</h3>
+              <h3>Professional Contact</h3>
               <div class="socials">
                 <a
                   href="https://github.com/isakibul"
@@ -868,7 +878,7 @@
           aria-labelledby="tab-projects"
           hidden
         >
-          <h3 class="section-label">Projects</h3>
+          <h3 class="section-label">Selected Projects</h3>
           <div class="projects-grid" id="projectsContainer"></div>
         </section>
       </main>
@@ -894,9 +904,9 @@
         {
           title: "Hirenova",
           subtitle:
-            "AI Powered Job Platform for Jobseekers, Recruiters, and Hiring Teams",
+            "AI-powered job platform for jobseekers, recruiters, and hiring teams",
           description:
-            "Built an AI-powered job platform with intelligent job matching, resume analysis, candidate discovery, application tracking, collaborative hiring workflows, role-based dashboards, job and company management, recruiter tools, team-based hiring pipelines, and AI-driven recruitment insights.",
+            "Developed an AI-powered recruitment platform with intelligent job matching, resume analysis, candidate discovery, application tracking, collaborative hiring workflows, role-based dashboards, and AI-driven recruitment insights.",
           image:
             "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=900&q=80",
           tags: [
@@ -907,7 +917,7 @@
           ],
           actions: [
             {
-              label: "Github",
+              label: "GitHub",
               href: "https://github.com/isakibul/hirenova",
             },
             {
@@ -923,9 +933,9 @@
         {
           title: "E-Commerce Microservice",
           subtitle:
-            "Dockerized micro-service backend system with Kong API Gateway, Keycloak, PostgreSQL, Redis, and RabbitMQ",
+            "Dockerized microservice backend system with Kong API Gateway, Keycloak, PostgreSQL, Redis, and RabbitMQ",
           description:
-            "Built a production-aware e-commerce microservice platform with seven Node.js backend services for auth, users, products, inventory, cart, orders, and email. The system uses Kong as the public API gateway, Keycloak for JWT/OIDC auth, PostgreSQL for data, Redis for cart workflows, and RabbitMQ for asynchronous messaging.",
+            "Developed a production-aware e-commerce microservice platform with seven Node.js backend services for authentication, users, products, inventory, cart, orders, and email. The system uses Kong as the public API gateway, Keycloak for JWT/OIDC authentication, PostgreSQL for data, Redis for cart workflows, and RabbitMQ for asynchronous messaging.",
           image:
             "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=900&q=80",
           tags: [
@@ -939,7 +949,7 @@
           ],
           actions: [
             {
-              label: "Github",
+              label: "GitHub",
               href: "https://github.com/isakibul/e-commerce-microservice",
             },
             {
@@ -955,15 +965,15 @@
         {
           title: "EventWave",
           subtitle:
-            "Modern event management platform built with Next.js and MongoDB",
+            "Event management platform built with Next.js and MongoDB",
           description:
-            "Built a full-stack event management platform using Next.js for client and server-side features with MongoDB for persistent event data. The platform supports event discovery, management workflows, and a streamlined experience for organizing and browsing events.",
+            "Developed a full-stack event management platform using Next.js for client and server-side features with MongoDB for persistent event data. The platform supports event discovery, management workflows, and streamlined event organization.",
           image:
             "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=900&q=80",
           tags: ["Next.js", "MongoDB", "Full Stack", "Event Management"],
           actions: [
             {
-              label: "Github",
+              label: "GitHub",
               href: "https://github.com/isakibul/eventwave",
             },
             {
@@ -975,15 +985,15 @@
         {
           title: "NextVerse",
           subtitle:
-            "Instagram-inspired social media and content sharing platform built with React.js and Firebase",
+            "Social media and content sharing platform built with React.js and Firebase",
           description:
-            "Built a social media and content sharing platform motivated by Instagram, using React.js, Firebase, and related frontend tools to support a modern content-driven user experience.",
+            "Developed a social media and content sharing platform using React.js, Firebase, and related frontend tools to support a modern content-driven user experience.",
           image:
             "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=900&q=80",
           tags: ["React.js", "Firebase", "Social Media", "Content Sharing"],
           actions: [
             {
-              label: "Github",
+              label: "GitHub",
               href: "https://github.com/isakibul/nextverse",
             },
             {
