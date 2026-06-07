@@ -55,16 +55,17 @@
       .site-wrapper {
         max-width: 1040px;
         margin: 0 auto;
-        padding: 2rem 2rem 0;
+        padding: 0 2rem;
       }
 
       /* ── Hero ── */
       .hero {
-        padding: 4.5rem 0 4.75rem;
+        padding: 5rem 0 4.5rem;
         display: grid;
         grid-template-columns: 1fr auto;
         gap: 4rem;
         align-items: start;
+        border-bottom: 1px solid var(--border);
         animation: fadeUp 0.7s ease both;
       }
 
@@ -260,87 +261,6 @@
       }
       section:last-of-type {
         border-bottom: none;
-      }
-
-      /* ── Tabs ── */
-      .tabs-shell {
-        padding: 0 0 4rem;
-      }
-
-      .tabs-nav {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        display: flex;
-        gap: 0.35rem;
-        padding: 0.5rem;
-        margin-bottom: 1.75rem;
-        background: color-mix(in srgb, var(--surface) 90%, transparent);
-        backdrop-filter: blur(14px);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        box-shadow: var(--shadow-soft);
-        overflow-x: auto;
-      }
-
-      .tab-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.45rem;
-        flex: 1;
-        min-height: 40px;
-        padding: 0 1rem;
-        border: 1px solid transparent;
-        border-radius: 5px;
-        background: transparent;
-        color: var(--muted);
-        font-family: "Manrope", sans-serif;
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        cursor: pointer;
-        white-space: nowrap;
-        transition:
-          color 0.15s ease,
-          border-color 0.15s ease,
-          background 0.15s ease,
-          transform 0.15s ease,
-          box-shadow 0.15s ease;
-      }
-
-      .tab-button i {
-        font-size: 0.78rem;
-      }
-
-      .tab-button:hover {
-        color: var(--text);
-        border-color: var(--border);
-        background: var(--surface-muted);
-      }
-
-      .tab-button:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 3px;
-      }
-
-      .tab-button.is-active {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: var(--accent-text);
-        box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
-      }
-
-      .tab-panel {
-        display: block;
-        padding: 1rem 0 0;
-        border-bottom: none;
-        animation: fadeUp 0.35s ease both;
-      }
-
-      .tab-panel[hidden] {
-        display: none;
       }
 
       /* ── About grid ── */
@@ -634,7 +554,7 @@
         .hero {
           grid-template-columns: 1fr;
           gap: 2rem;
-          padding: 2.5rem 0 3rem;
+          padding: 4rem 0 3rem;
         }
 
         /* Hide photo entirely on mobile */
@@ -648,25 +568,6 @@
 
         .projects-grid {
           grid-template-columns: 1fr;
-        }
-
-        .tabs-shell {
-          padding: 0 0 3rem;
-        }
-
-        .tabs-nav {
-          margin: 0 -2rem 1.25rem;
-          padding: 0.65rem 2rem;
-          border-left: none;
-          border-right: none;
-          border-radius: 0;
-        }
-
-        .tab-button {
-          flex: 0 0 auto;
-          min-height: 36px;
-          padding: 0 0.85rem;
-          font-size: 0.72rem;
         }
 
         .project-body p {
@@ -712,176 +613,111 @@
   </head>
   <body>
     <div class="site-wrapper">
-      <main class="tabs-shell">
-        <div class="tabs-nav" role="tablist" aria-label="Portfolio sections">
-          <button
-            class="tab-button is-active"
-            type="button"
-            role="tab"
-            id="tab-home"
-            aria-selected="true"
-            aria-controls="home"
-            data-tab="home"
-            tabindex="0"
-          >
-            <i class="fa-solid fa-house" aria-hidden="true"></i>
-            Home
-          </button>
-          <button
-            class="tab-button"
-            type="button"
-            role="tab"
-            id="tab-about"
-            aria-selected="false"
-            aria-controls="about"
-            data-tab="about"
-            tabindex="-1"
-          >
-            <i class="fa-solid fa-user-gear" aria-hidden="true"></i>
-            About
-          </button>
-          <button
-            class="tab-button"
-            type="button"
-            role="tab"
-            id="tab-projects"
-            aria-selected="false"
-            aria-controls="projects"
-            data-tab="projects"
-            tabindex="-1"
-          >
-            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-            Projects
-          </button>
+      <!-- Hero -->
+      <header class="hero">
+        <div class="hero-content">
+          <p class="hero-eyebrow">
+            <span class="status-dot"></span>Sakibul Islam
+          </p>
+          <h1>Backend-Focused<br /><em>Full-Stack</em><br />Developer</h1>
+          <p class="hero-desc">
+            I design and develop scalable, maintainable web applications with a
+            focus on backend architecture, API design, and applied
+            <strong>AI integration</strong>.
+          </p>
+          <div class="hero-actions">
+            <a
+              href="https://drive.google.com/drive/folders/1gCXCl1-Htps8BKLS_biQW45tDT1CYQzI?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              <i
+                class="fa-solid fa-download btn-icon-download"
+                aria-hidden="true"
+              ></i>
+              View Resume
+            </a>
+            <a
+              href="https://wa.me/8801780775100"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline"
+            >
+              <i
+                class="fa-brands fa-whatsapp btn-icon-chat"
+                aria-hidden="true"
+              ></i>
+              Contact via WhatsApp
+            </a>
+          </div>
         </div>
 
-        <!-- Home -->
-        <section
-          class="tab-panel"
-          id="home"
-          role="tabpanel"
-          aria-labelledby="tab-home"
-        >
-          <header class="hero">
-            <div class="hero-content">
-              <p class="hero-eyebrow">
-                <span class="status-dot"></span>Sakibul Islam
-              </p>
-              <h1>
-                Backend-Focused<br /><em>Full-Stack</em><br />Developer
-              </h1>
-              <p class="hero-desc">
-                I design and develop scalable, maintainable web applications
-                with a focus on backend architecture, API design, and applied
-                <strong>AI integration</strong>.
-              </p>
-              <div class="hero-actions">
-                <a
-                  href="https://drive.google.com/drive/folders/1gCXCl1-Htps8BKLS_biQW45tDT1CYQzI?usp=sharing"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-primary"
-                >
-                  <i
-                    class="fa-solid fa-download btn-icon-download"
-                    aria-hidden="true"
-                  ></i>
-                  View Resume
-                </a>
-                <a
-                  href="https://wa.me/8801780775100"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-outline"
-                >
-                  <i
-                    class="fa-brands fa-whatsapp btn-icon-chat"
-                    aria-hidden="true"
-                  ></i>
-                  Contact via WhatsApp
-                </a>
-              </div>
-            </div>
+        <div class="hero-photo">
+          <div class="avatar-frame">
+            <img src="public/logo.png" alt="Sakibul Islam" />
+            <span class="avatar-badge">
+              <span class="badge-dot"></span>Available for roles
+            </span>
+          </div>
+        </div>
+      </header>
 
-            <div class="hero-photo">
-              <div class="avatar-frame">
-                <img src="public/logo.png" alt="Sakibul Islam" />
-                <span class="avatar-badge">
-                  <span class="badge-dot"></span>Available for roles
-                </span>
-              </div>
+      <!-- About -->
+      <section id="about">
+        <div class="about-grid">
+          <div class="info-card">
+            <h3>Technical Capabilities</h3>
+            <div class="skills-grid" id="skillsContainer"></div>
+          </div>
+          <div class="info-card">
+            <h3>Professional Contact</h3>
+            <div class="socials">
+              <a
+                href="https://github.com/isakibul"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link"
+                aria-label="GitHub"
+              >
+                <i class="fa-brands fa-github" aria-hidden="true"></i>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/isakibul/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link"
+                aria-label="LinkedIn"
+              >
+                <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+              </a>
+              <a
+                href="https://www.instagram.com/_itsakib_/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link"
+                aria-label="Instagram"
+              >
+                <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+              </a>
             </div>
-          </header>
-        </section>
-
-        <!-- About -->
-        <section
-          class="tab-panel"
-          id="about"
-          role="tabpanel"
-          aria-labelledby="tab-about"
-          hidden
-        >
-          <div class="about-grid">
-            <div class="info-card">
-              <h3>Technical Capabilities</h3>
-              <div class="skills-grid" id="skillsContainer"></div>
+            <div class="contact-row">
+              <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+              <a href="mailto:isakibul108@gmail.com">isakibul108@gmail.com</a>
             </div>
-            <div class="info-card">
-              <h3>Professional Contact</h3>
-              <div class="socials">
-                <a
-                  href="https://github.com/isakibul"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="social-link"
-                  aria-label="GitHub"
-                >
-                  <i class="fa-brands fa-github" aria-hidden="true"></i>
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/isakibul/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="social-link"
-                  aria-label="LinkedIn"
-                >
-                  <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
-                </a>
-                <a
-                  href="https://www.instagram.com/_itsakib_/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="social-link"
-                  aria-label="Instagram"
-                >
-                  <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-                </a>
-              </div>
-              <div class="contact-row">
-                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-                <a href="mailto:isakibul108@gmail.com">isakibul108@gmail.com</a>
-              </div>
-              <div class="contact-row">
-                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                <span>Bogura, Bangladesh</span>
-              </div>
+            <div class="contact-row">
+              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+              <span>Bogura, Bangladesh</span>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- Projects -->
-        <section
-          class="tab-panel"
-          id="projects"
-          role="tabpanel"
-          aria-labelledby="tab-projects"
-          hidden
-        >
-          <h3 class="section-label">Selected Projects</h3>
-          <div class="projects-grid" id="projectsContainer"></div>
-        </section>
-      </main>
+      <!-- Projects -->
+      <section id="projects">
+        <h3 class="section-label">Selected Projects</h3>
+        <div class="projects-grid" id="projectsContainer"></div>
+      </section>
     </div>
 
     <script>
@@ -1047,49 +883,6 @@
         )
         .join("");
 
-      const tabButtons = Array.from(document.querySelectorAll(".tab-button"));
-      const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
-
-      function showTab(tabId, updateHash = true) {
-        tabButtons.forEach((button) => {
-          const isActive = button.dataset.tab === tabId;
-          button.classList.toggle("is-active", isActive);
-          button.setAttribute("aria-selected", String(isActive));
-          button.tabIndex = isActive ? 0 : -1;
-        });
-
-        tabPanels.forEach((panel) => {
-          panel.hidden = panel.id !== tabId;
-        });
-
-        if (updateHash) {
-          history.replaceState(null, "", `#${tabId}`);
-        }
-      }
-
-      tabButtons.forEach((button) => {
-        button.addEventListener("click", () => showTab(button.dataset.tab));
-        button.addEventListener("keydown", (event) => {
-          if (!["ArrowLeft", "ArrowRight"].includes(event.key)) {
-            return;
-          }
-
-          event.preventDefault();
-          const direction = event.key === "ArrowRight" ? 1 : -1;
-          const currentIndex = tabButtons.indexOf(button);
-          const nextIndex =
-            (currentIndex + direction + tabButtons.length) % tabButtons.length;
-          const nextButton = tabButtons[nextIndex];
-
-          nextButton.focus();
-          showTab(nextButton.dataset.tab);
-        });
-      });
-
-      const initialTab = location.hash.replace("#", "");
-      if (tabPanels.some((panel) => panel.id === initialTab)) {
-        showTab(initialTab, false);
-      }
     </script>
   </body>
 </html>
