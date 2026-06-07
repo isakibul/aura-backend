@@ -53,17 +53,16 @@
       .site-wrapper {
         max-width: 1040px;
         margin: 0 auto;
-        padding: 0 2rem;
+        padding: 2.5rem 2rem 0;
       }
 
       /* ── Hero ── */
       .hero {
-        padding: 6rem 0 5rem;
+        padding: 4rem 0 4.5rem;
         display: grid;
         grid-template-columns: 1fr auto;
         gap: 4rem;
         align-items: start;
-        border-bottom: 1px solid var(--border);
         animation: fadeUp 0.7s ease both;
       }
 
@@ -264,7 +263,7 @@
 
       /* ── Tabs ── */
       .tabs-shell {
-        padding: 2.5rem 0 4rem;
+        padding: 0 0 4rem;
       }
 
       .tabs-nav {
@@ -631,7 +630,7 @@
         .hero {
           grid-template-columns: 1fr;
           gap: 2rem;
-          padding: 4rem 0 3rem;
+          padding: 2.5rem 0 3rem;
         }
 
         /* Hide photo entirely on mobile */
@@ -648,7 +647,7 @@
         }
 
         .tabs-shell {
-          padding: 1.5rem 0 3rem;
+          padding: 0 0 3rem;
         }
 
         .tabs-nav {
@@ -705,67 +704,30 @@
   </head>
   <body>
     <div class="site-wrapper">
-      <!-- Hero -->
-      <header class="hero">
-        <div class="hero-content">
-          <p class="hero-eyebrow">
-            <span class="status-dot"></span>I am Sakibul Islam
-          </p>
-          <h1>Backend-focused<br /><em>Full-Stack</em><br />Developer.</h1>
-          <p class="hero-desc">
-            Skilled in designing and building scalable, high-performance web
-            applications following industry best practices, with experience in
-            <strong>AI Integration</strong>.
-          </p>
-          <div class="hero-actions">
-            <a
-              href="https://drive.google.com/drive/folders/1gCXCl1-Htps8BKLS_biQW45tDT1CYQzI?usp=sharing"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-primary"
-            >
-              <i
-                class="fa-solid fa-download btn-icon-download"
-                aria-hidden="true"
-              ></i>
-              Checkout Resume
-            </a>
-            <a
-              href="https://wa.me/8801780775100"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-outline"
-            >
-              <i
-                class="fa-brands fa-whatsapp btn-icon-chat"
-                aria-hidden="true"
-              ></i>
-              Chat on WhatsApp
-            </a>
-          </div>
-        </div>
-
-        <div class="hero-photo">
-          <div class="avatar-frame">
-            <img src="public/logo.png" alt="Sakibul Islam" />
-            <span class="avatar-badge">
-              <span class="badge-dot"></span>Open to opportunities
-            </span>
-          </div>
-        </div>
-      </header>
-
       <main class="tabs-shell">
         <div class="tabs-nav" role="tablist" aria-label="Portfolio sections">
           <button
             class="tab-button is-active"
             type="button"
             role="tab"
-            id="tab-about"
+            id="tab-home"
             aria-selected="true"
+            aria-controls="home"
+            data-tab="home"
+            tabindex="0"
+          >
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+            Home
+          </button>
+          <button
+            class="tab-button"
+            type="button"
+            role="tab"
+            id="tab-about"
+            aria-selected="false"
             aria-controls="about"
             data-tab="about"
-            tabindex="0"
+            tabindex="-1"
           >
             <i class="fa-solid fa-user-gear" aria-hidden="true"></i>
             About
@@ -785,12 +747,70 @@
           </button>
         </div>
 
+        <!-- Home -->
+        <section
+          class="tab-panel"
+          id="home"
+          role="tabpanel"
+          aria-labelledby="tab-home"
+        >
+          <header class="hero">
+            <div class="hero-content">
+              <p class="hero-eyebrow">
+                <span class="status-dot"></span>I am Sakibul Islam
+              </p>
+              <h1>Backend-focused<br /><em>Full-Stack</em><br />Developer.</h1>
+              <p class="hero-desc">
+                Skilled in designing and building scalable, high-performance web
+                applications following industry best practices, with experience
+                in <strong>AI Integration</strong>.
+              </p>
+              <div class="hero-actions">
+                <a
+                  href="https://drive.google.com/drive/folders/1gCXCl1-Htps8BKLS_biQW45tDT1CYQzI?usp=sharing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary"
+                >
+                  <i
+                    class="fa-solid fa-download btn-icon-download"
+                    aria-hidden="true"
+                  ></i>
+                  Checkout Resume
+                </a>
+                <a
+                  href="https://wa.me/8801780775100"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-outline"
+                >
+                  <i
+                    class="fa-brands fa-whatsapp btn-icon-chat"
+                    aria-hidden="true"
+                  ></i>
+                  Chat on WhatsApp
+                </a>
+              </div>
+            </div>
+
+            <div class="hero-photo">
+              <div class="avatar-frame">
+                <img src="public/logo.png" alt="Sakibul Islam" />
+                <span class="avatar-badge">
+                  <span class="badge-dot"></span>Open to opportunities
+                </span>
+              </div>
+            </div>
+          </header>
+        </section>
+
         <!-- About -->
         <section
           class="tab-panel"
           id="about"
           role="tabpanel"
           aria-labelledby="tab-about"
+          hidden
         >
           <div class="about-grid">
             <div class="info-card">
