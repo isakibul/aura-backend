@@ -262,6 +262,84 @@
         border-bottom: none;
       }
 
+      /* ── Tabs ── */
+      .tabs-shell {
+        padding: 2.5rem 0 4rem;
+      }
+
+      .tabs-nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.65rem 0;
+        margin-bottom: 1.5rem;
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+      }
+
+      .tab-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        min-height: 38px;
+        padding: 0 1rem;
+        border: 1px solid var(--border-strong);
+        border-radius: 7px;
+        background: var(--surface);
+        color: var(--muted);
+        font-family: "Manrope", sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background 0.15s ease,
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      .tab-button i {
+        font-size: 0.78rem;
+      }
+
+      .tab-button:hover {
+        color: var(--text);
+        border-color: var(--text);
+        transform: translateY(-1px);
+      }
+
+      .tab-button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      .tab-button.is-active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-text);
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+      }
+
+      .tab-panel {
+        display: block;
+        padding: 1rem 0 0;
+        border-bottom: none;
+        animation: fadeUp 0.35s ease both;
+      }
+
+      .tab-panel[hidden] {
+        display: none;
+      }
+
       /* ── About grid ── */
       .about-grid {
         display: grid;
@@ -569,6 +647,21 @@
           grid-template-columns: 1fr;
         }
 
+        .tabs-shell {
+          padding: 1.5rem 0 3rem;
+        }
+
+        .tabs-nav {
+          margin: 0 -2rem 1.25rem;
+          padding: 0.65rem 2rem;
+        }
+
+        .tab-button {
+          min-height: 36px;
+          padding: 0 0.85rem;
+          font-size: 0.72rem;
+        }
+
         .project-body p {
           min-height: auto;
         }
@@ -662,61 +755,103 @@
         </div>
       </header>
 
-      <!-- About -->
-      <section id="about">
-        <div class="about-grid">
-          <div class="info-card">
-            <h3>Tools &amp; Technologies</h3>
-            <div class="skills-grid" id="skillsContainer"></div>
-          </div>
-          <div class="info-card">
-            <h3>Let's Connect</h3>
-            <div class="socials">
-              <a
-                href="https://github.com/isakibul"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="social-link"
-                aria-label="GitHub"
-              >
-                <i class="fa-brands fa-github" aria-hidden="true"></i>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/isakibul/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="social-link"
-                aria-label="LinkedIn"
-              >
-                <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
-              </a>
-              <a
-                href="https://www.instagram.com/_itsakib_/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="social-link"
-                aria-label="Instagram"
-              >
-                <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-              </a>
-            </div>
-            <div class="contact-row">
-              <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-              <a href="mailto:isakibul108@gmail.com">isakibul108@gmail.com</a>
-            </div>
-            <div class="contact-row">
-              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-              <span>Bogura, Bangladesh</span>
-            </div>
-          </div>
+      <main class="tabs-shell">
+        <div class="tabs-nav" role="tablist" aria-label="Portfolio sections">
+          <button
+            class="tab-button is-active"
+            type="button"
+            role="tab"
+            id="tab-about"
+            aria-selected="true"
+            aria-controls="about"
+            data-tab="about"
+            tabindex="0"
+          >
+            <i class="fa-solid fa-user-gear" aria-hidden="true"></i>
+            About
+          </button>
+          <button
+            class="tab-button"
+            type="button"
+            role="tab"
+            id="tab-projects"
+            aria-selected="false"
+            aria-controls="projects"
+            data-tab="projects"
+            tabindex="-1"
+          >
+            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+            Projects
+          </button>
         </div>
-      </section>
 
-      <!-- Projects -->
-      <section id="projects">
-        <h3 class="section-label">Projects</h3>
-        <div class="projects-grid" id="projectsContainer"></div>
-      </section>
+        <!-- About -->
+        <section
+          class="tab-panel"
+          id="about"
+          role="tabpanel"
+          aria-labelledby="tab-about"
+        >
+          <div class="about-grid">
+            <div class="info-card">
+              <h3>Tools &amp; Technologies</h3>
+              <div class="skills-grid" id="skillsContainer"></div>
+            </div>
+            <div class="info-card">
+              <h3>Let's Connect</h3>
+              <div class="socials">
+                <a
+                  href="https://github.com/isakibul"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="social-link"
+                  aria-label="GitHub"
+                >
+                  <i class="fa-brands fa-github" aria-hidden="true"></i>
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/isakibul/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="social-link"
+                  aria-label="LinkedIn"
+                >
+                  <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+                </a>
+                <a
+                  href="https://www.instagram.com/_itsakib_/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="social-link"
+                  aria-label="Instagram"
+                >
+                  <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                </a>
+              </div>
+              <div class="contact-row">
+                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                <a href="mailto:isakibul108@gmail.com">isakibul108@gmail.com</a>
+              </div>
+              <div class="contact-row">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>Bogura, Bangladesh</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Projects -->
+        <section
+          class="tab-panel"
+          id="projects"
+          role="tabpanel"
+          aria-labelledby="tab-projects"
+          hidden
+        >
+          <h3 class="section-label">Projects</h3>
+          <div class="projects-grid" id="projectsContainer"></div>
+        </section>
+      </main>
     </div>
 
     <script>
@@ -881,6 +1016,50 @@
         `,
         )
         .join("");
+
+      const tabButtons = Array.from(document.querySelectorAll(".tab-button"));
+      const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
+
+      function showTab(tabId, updateHash = true) {
+        tabButtons.forEach((button) => {
+          const isActive = button.dataset.tab === tabId;
+          button.classList.toggle("is-active", isActive);
+          button.setAttribute("aria-selected", String(isActive));
+          button.tabIndex = isActive ? 0 : -1;
+        });
+
+        tabPanels.forEach((panel) => {
+          panel.hidden = panel.id !== tabId;
+        });
+
+        if (updateHash) {
+          history.replaceState(null, "", `#${tabId}`);
+        }
+      }
+
+      tabButtons.forEach((button) => {
+        button.addEventListener("click", () => showTab(button.dataset.tab));
+        button.addEventListener("keydown", (event) => {
+          if (!["ArrowLeft", "ArrowRight"].includes(event.key)) {
+            return;
+          }
+
+          event.preventDefault();
+          const direction = event.key === "ArrowRight" ? 1 : -1;
+          const currentIndex = tabButtons.indexOf(button);
+          const nextIndex =
+            (currentIndex + direction + tabButtons.length) % tabButtons.length;
+          const nextButton = tabButtons[nextIndex];
+
+          nextButton.focus();
+          showTab(nextButton.dataset.tab);
+        });
+      });
+
+      const initialTab = location.hash.replace("#", "");
+      if (tabPanels.some((panel) => panel.id === initialTab)) {
+        showTab(initialTab, false);
+      }
     </script>
   </body>
 </html>
