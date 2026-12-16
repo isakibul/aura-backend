@@ -1,0 +1,239 @@
+{
+  "services": {
+    "product": {
+      "url": "http://localhost:4001",
+      "routes": [
+        {
+          "path": "/products",
+          "methods": ["get"],
+          "middleware": []
+        },
+        {
+          "path": "/products",
+          "methods": ["post"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/products/upload-image",
+          "methods": ["post"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/products/:id",
+          "methods": ["get"],
+          "middleware": []
+        },
+        {
+          "path": "/products/:id",
+          "methods": ["put"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/products/:id",
+          "methods": ["delete"],
+          "middleware": ["auth"]
+        }
+      ]
+    },
+    "inventory": {
+      "url": "http://localhost:4002",
+      "routes": [
+        {
+          "path": "/inventories",
+          "methods": ["post"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/inventories/:id",
+          "methods": ["get"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/inventories/:id",
+          "methods": ["put"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/inventories/:id/details",
+          "methods": ["get"],
+          "middleware": ["auth"]
+        }
+      ]
+    },
+    "auth": {
+      "url": "http://localhost:4003",
+      "routes": [
+        {
+          "path": "/auth/register",
+          "methods": ["post"],
+          "middleware": []
+        },
+        {
+          "path": "/auth/login",
+          "methods": ["post"],
+          "middleware": []
+        },
+        {
+          "path": "/auth/refresh-token",
+          "methods": ["post"],
+          "middleware": []
+        },
+        {
+          "path": "/auth/logout",
+          "methods": ["post"],
+          "middleware": []
+        },
+        {
+          "path": "/auth/verify-email",
+          "methods": ["post"],
+          "middleware": []
+        },
+        {
+          "path": "/auth/resend-verification",
+          "methods": ["post"],
+          "middleware": []
+        },
+        {
+          "path": "/auth/verify-token",
+          "methods": ["post"],
+          "middleware": []
+        },
+        {
+          "path": "/auth/forgot-password",
+          "methods": ["post"],
+          "middleware": []
+        },
+        {
+          "path": "/auth/reset-password",
+          "methods": ["post"],
+          "middleware": []
+        },
+        {
+          "path": "/auth/change-password",
+          "methods": ["post"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/auth/users",
+          "methods": ["get"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/auth/users/:id",
+          "methods": ["patch"],
+          "middleware": ["auth"]
+        }
+      ]
+    },
+    "user": {
+      "url": "http://localhost:4004",
+      "routes": [
+        {
+          "path": "/users/me",
+          "methods": ["post"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/users/me",
+          "methods": ["get"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/users",
+          "methods": ["post"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/users/:id",
+          "methods": ["get"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/users/:id",
+          "methods": ["put"],
+          "middleware": ["auth"]
+        }
+      ]
+    },
+    "email": {
+      "url": "http://localhost:4005",
+      "routes": [
+        {
+          "path": "/emails/send",
+          "methods": ["post"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/emails",
+          "methods": ["get"],
+          "middleware": ["auth"]
+        }
+      ]
+    },
+    "cart": {
+      "url": "http://localhost:4006",
+      "routes": [
+        {
+          "path": "/cart/add-to-cart",
+          "methods": ["post"],
+          "middleware": []
+        },
+        {
+          "path": "/cart/me",
+          "methods": ["get"],
+          "middleware": []
+        },
+        {
+          "path": "/cart/items/:productId",
+          "methods": ["patch"],
+          "middleware": []
+        },
+        {
+          "path": "/cart/items/:productId",
+          "methods": ["delete"],
+          "middleware": []
+        },
+        {
+          "path": "/cart",
+          "methods": ["delete"],
+          "middleware": []
+        },
+        {
+          "path": "/cart/clear",
+          "methods": ["get"],
+          "middleware": []
+        }
+      ]
+    },
+    "order": {
+      "url": "http://localhost:4007",
+      "routes": [
+        {
+          "path": "/orders/checkout",
+          "methods": ["post"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/orders/:id/cancel",
+          "methods": ["patch"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/orders/:id/status",
+          "methods": ["patch"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/orders/:id",
+          "methods": ["get"],
+          "middleware": ["auth"]
+        },
+        {
+          "path": "/orders",
+          "methods": ["get"],
+          "middleware": ["auth"]
+        }
+      ]
+    }
+  }
+}

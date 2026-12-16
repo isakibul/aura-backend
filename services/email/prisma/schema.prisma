@@ -1,0 +1,29 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Email {
+  id            String   @id @default(uuid())
+  sender        String
+  recipient     String
+  subject       String
+  body          String
+  source        String
+  messageId     String?
+  response      String?
+  acceptedCount Int      @default(0)
+  sentAt        DateTime @default(now())
+
+  @@index([recipient])
+  @@index([source])
+  @@index([sentAt])
+}
