@@ -1,0 +1,229 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Auth & User Profiles
+// ---------------------------------------------------------------------------
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+model User {
+  id                String             @id @default(cuid())
+  name              String
+  email             String             @unique
+  password          String
+  role              Role               @default(USER)
+  verified          Boolean            @default(false)
+  status            AccountStatus      @default(PENDING)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  profile           UserProfile?
+  loginHistories    LoginHistory[]
+  verificationCodes VerificationCode[]
+  refreshTokens     RefreshToken[]
+}
+
+model UserProfile {
+  id         String   @id @default(cuid())
+  authUserId String   @unique
+  user       User     @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+  email      String   @unique
+  name       String
+  address    String?
+  phone      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([authUserId])
+}
+
+enum LoginAttempt {
+  SUCCESS
+  FAILED
+}
+
+model LoginHistory {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress String?
+  userAgent String?
+  attempt   LoginAttempt @default(SUCCESS)
+  loginAt   DateTime     @default(now())
+
+  @@index([userId])
+  @@index([loginAt])
+}
+
+enum VerificationStatus {
+  PENDING
+  USED
+  EXPIRED
+}
+
+enum VerificationCodeType {
+  ACCOUNT_VERIFICATION
+  PASSWORD_RESET
+  EMAIL_CHANGE
+  PHONE_CHANGE
+  TWO_FACTOR_AUTH
+  TWO_FACTOR_AUTH_DISABLE
+}
+
+model VerificationCode {
+  id         String               @id @default(cuid())
+  userId     String
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     VerificationStatus   @default(PENDING)
+  code       String
+  type       VerificationCodeType @default(ACCOUNT_VERIFICATION)
+  issuedAt   DateTime             @default(now())
+  expiresAt  DateTime
+  verifiedAt DateTime?
+
+  @@index([userId, status, type])
+  @@index([expiresAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------------------
+// Catalog & Inventory
+// ---------------------------------------------------------------------------
+
+enum Status {
+  DRAFT
+  PUBLISHED
+  UNLISTED
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  sku         String   @unique
+  name        String
+  description String?
+  imageUrl    String?
+  price       Decimal  @default(0) @db.Decimal(12, 2)
+  inventoryId String?
+  status      Status   @default(DRAFT)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Inventory {
+  id        String    @id @default(cuid())
+  sku       String    @unique
+  productId String    @unique
+  quantity  Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  histories History[]
+}
+
+enum ActionType {
+  In
+  Out
+}
+
+model History {
+  id              String     @id @default(cuid())
+  actionType      ActionType
+  quantityChanged Int
+  lastQuantity    Int
+  newQuantity     Int
+  inventory       Inventory  @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  inventoryId     String
+  createdAt       DateTime   @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Orders
+// ---------------------------------------------------------------------------
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  cartSessionId   String?     @unique
+  userId          String
+  userName        String
+  userEmail       String
+  shippingName    String?
+  shippingPhone   String?
+  shippingAddress String?
+  paymentMethod   String      @default("COD")
+  subtotal        Decimal     @default(0) @db.Decimal(12, 2)
+  tax             Decimal     @default(0) @db.Decimal(12, 2)
+  grandTotal      Decimal     @default(0) @db.Decimal(12, 2)
+  status          OrderStatus @default(PENDING)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  orderItems      OrderItem[]
+
+  @@index([userId])
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  productName String
+  sku         String
+  price       Decimal @db.Decimal(12, 2)
+  quantity    Int
+  total       Decimal @db.Decimal(12, 2)
+}
+
+// ---------------------------------------------------------------------------
+// Email Delivery Log
+// ---------------------------------------------------------------------------
+
+model Email {
+  id            String   @id @default(uuid())
+  sender        String
+  recipient     String
+  subject       String
+  body          String
+  source        String
+  messageId     String?
+  response      String?
+  acceptedCount Int      @default(0)
+  sentAt        DateTime @default(now())
+
+  @@index([recipient])
+  @@index([source])
+  @@index([sentAt])
+}

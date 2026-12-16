@@ -1,25 +1,25 @@
 services:
   postgres:
-    image: postgres:13
-    container_name: ecom-postgres
+    image: postgres:16-alpine
+    container_name: aura-postgres
     restart: on-failure
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres
+      POSTGRES_DB: aura_shop
     ports:
       - "5433:5432"
     volumes:
       - postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   mailhog:
     image: mailhog/mailhog
-    container_name: ecom-mailhog
+    container_name: aura-mailhog
     restart: on-failure
     ports:
       - "1026:1025"
@@ -29,41 +29,23 @@ services:
 
   redis-stack:
     image: redis/redis-stack:latest
-    container_name: ecom-redis-stack
+    container_name: aura-redis-stack
     ports:
       - "6380:6379"
       - "8011:8001"
     volumes:
       - redis-stack:/var/lib/redis-stack
     environment:
-      - REDIS_ARGS=--save 900 1
+      - REDIS_ARGS=--save 900 1 --notify-keyspace-events Ex
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  rabbitmq:
-    image: rabbitmq:3-management
-    container_name: ecom-rabbitmq
-    restart: on-failure
-    environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    volumes:
-      - rabbitmq:/var/lib/rabbitmq
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   minio:
     image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
-    container_name: ecom-minio
+    container_name: aura-minio
     restart: on-failure
     command: server /data --console-address ":9001"
     environment:
@@ -79,5 +61,4 @@ volumes:
   postgres:
   mailhog:
   redis-stack:
-  rabbitmq:
   minio-data:
