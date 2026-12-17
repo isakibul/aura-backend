@@ -10,14 +10,14 @@ type LogLevel = "info" | "warn" | "error";
 
 const writeLog = (
   level: LogLevel,
-  serviceName: string,
+  app: string,
   message: string,
   meta?: LogMeta,
 ) => {
   const payload = {
     timestamp: new Date().toISOString(),
     level,
-    serviceName,
+    app,
     message,
     ...(meta ? { meta } : {}),
   };
@@ -37,8 +37,8 @@ const writeLog = (
   console.log(line);
 };
 
-export const createLogger = (serviceName: string): Logger => ({
-  info: (message, meta) => writeLog("info", serviceName, message, meta),
-  warn: (message, meta) => writeLog("warn", serviceName, message, meta),
-  error: (message, meta) => writeLog("error", serviceName, message, meta),
+export const createLogger = (app: string): Logger => ({
+  info: (message, meta) => writeLog("info", app, message, meta),
+  warn: (message, meta) => writeLog("warn", app, message, meta),
+  error: (message, meta) => writeLog("error", app, message, meta),
 });

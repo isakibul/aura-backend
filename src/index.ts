@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { createApp, logger } from "@/app";
-import { PORT, SERVICE_NAME } from "@/config";
+import { PORT } from "@/config";
 import { closeMailer } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 import { closeRedis } from "@/lib/redis";
@@ -15,7 +15,7 @@ const app = createApp();
 startKeyExpiryListener();
 
 const server = app.listen(PORT, () => {
-  logger.info("service_started", { service: SERVICE_NAME, port: PORT });
+  logger.info("server_started", { port: PORT });
 
   void seedAdminUser({ logger }).catch((error) => {
     logger.error("admin_seed_failed", {
@@ -30,7 +30,7 @@ const shutdown = (signal: string) => {
   if (shuttingDown) return;
   shuttingDown = true;
 
-  logger.info("service_shutdown_initiated", { signal });
+  logger.info("server_shutdown_initiated", { signal });
 
   server.close(async () => {
     await Promise.allSettled([
@@ -39,12 +39,12 @@ const shutdown = (signal: string) => {
       prisma.$disconnect(),
     ]);
     closeMailer();
-    logger.info("service_shutdown_complete", { signal });
+    logger.info("server_shutdown_complete", { signal });
     process.exit(0);
   });
 
   setTimeout(() => {
-    logger.error("service_shutdown_forced", { signal });
+    logger.error("server_shutdown_forced", { signal });
     process.exit(1);
   }, 10000).unref();
 };

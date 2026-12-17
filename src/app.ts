@@ -59,7 +59,7 @@ export const createApp = () => {
   app.use(express.json({ limit: "8mb" }));
 
   app.get("/health", (_req, res) => {
-    res.json({ status: "UP", service: SERVICE_NAME });
+    res.json({ status: "UP", app: SERVICE_NAME });
   });
 
   app.use("/api", apiLimiter);
