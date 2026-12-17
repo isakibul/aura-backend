@@ -2,19 +2,19 @@ import { Router } from "express";
 import { requireAuth } from "@/middlewares/auth";
 import { createRateLimiter } from "@/middlewares/rateLimit";
 import {
-  listUsers,
-  updateAuthUser,
-  verifyAccessToken,
-} from "./controllers/adminAndToken";
-import login from "./controllers/login";
-import {
   changePassword,
   forgotPassword,
+  listUsers,
+  login,
+  logout,
+  refreshToken,
+  register,
+  resendVerification,
   resetPassword,
-} from "./controllers/password";
-import register from "./controllers/register";
-import { logout, refreshToken } from "./controllers/session";
-import { resendVerification, verifyEmail } from "./controllers/verification";
+  updateAuthUser,
+  verifyAccessToken,
+  verifyEmail,
+} from "./controllers";
 
 const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,

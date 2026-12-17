@@ -4,11 +4,11 @@ import { PORT, SERVICE_NAME } from "@/config";
 import { closeMailer } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 import { closeRedis } from "@/lib/redis";
-import { seedAdminUser } from "@/modules/auth/services/seedAdmin.service";
+import { seedAdminUser } from "@/modules/auth/auth.service";
 import {
   closeKeyExpiryListener,
   startKeyExpiryListener,
-} from "@/modules/cart/events/onKeyExpires";
+} from "@/modules/cart/cart.events";
 
 const app = createApp();
 

@@ -9,7 +9,7 @@ import {
   compareVerificationCode,
   generateVerificationCode,
   hashVerificationCode,
-} from "../services/verification.service";
+} from "../auth.service";
 
 export const verifyEmail = async (
   req: Request,
@@ -25,11 +25,9 @@ export const verifyEmail = async (
     const user = await prisma.user.findUnique({
       where: { email: parsedBody.data.email },
     });
-
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
-
     if (user.verified && user.status === "ACTIVE") {
       return res.status(200).json({ message: "Email already verified" });
     }
@@ -115,19 +113,11 @@ export const resendVerification = async (
 
     const user = await prisma.user.findUnique({
       where: { email: parsedBody.data.email },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        verified: true,
-        status: true,
-      },
+      select: { id: true, email: true, name: true, verified: true, status: true },
     });
-
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
-
     if (user.verified && user.status === "ACTIVE") {
       return res.status(200).json({ message: "Email already verified" });
     }

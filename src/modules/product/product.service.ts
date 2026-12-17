@@ -1,4 +1,10 @@
+import type { Product } from "@prisma/client";
 import { AuthenticatedUser, isAdmin } from "@/lib/auth";
+
+export const serializeProduct = (product: Product) => ({
+  ...product,
+  price: Number(product.price),
+});
 import { prisma } from "@/lib/prisma";
 import {
   createInventoryRecord,

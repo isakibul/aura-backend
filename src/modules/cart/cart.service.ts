@@ -1,6 +1,6 @@
 import { v4 as uuid } from "uuid";
 import { CART_TTL } from "@/config";
-import { HttpError } from "@/errors/httpError";
+import { HttpError } from "@/lib/httpError";
 import { redis } from "@/lib/redis";
 import { updateInventoryQuantity } from "@/modules/inventory/inventory.service";
 

@@ -1,8 +1,68 @@
 import bcrypt from "bcrypt";
+import crypto, { randomInt } from "crypto";
+import type { Prisma } from "@prisma/client";
 import { ADMIN_EMAIL, ADMIN_NAME, ADMIN_PASSWORD } from "@/config";
+import { signAccessToken } from "@/lib/jwt";
 import type { Logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { createUserRecord } from "@/modules/user/user.service";
+
+const REFRESH_TOKEN_TTL_DAYS = 30;
+
+type TokenUser = {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+};
+
+type DbClient = Prisma.TransactionClient | typeof prisma;
+
+export const hashRefreshToken = (token: string) => {
+  return crypto.createHash("sha256").update(token).digest("hex");
+};
+
+export const createRefreshToken = async (db: DbClient, userId: string) => {
+  const refreshToken = crypto.randomBytes(64).toString("hex");
+  const tokenHash = hashRefreshToken(refreshToken);
+  const expiresAt = new Date(
+    Date.now() + REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
+  );
+
+  await db.refreshToken.create({
+    data: { userId, tokenHash, expiresAt },
+  });
+
+  return refreshToken;
+};
+
+export const createTokenPair = async (db: DbClient, user: TokenUser) => {
+  const accessToken = signAccessToken(user);
+  const refreshToken = await createRefreshToken(db, user.id);
+
+  return { accessToken, refreshToken };
+};
+
+export const revokeRefreshToken = async (refreshToken: string) => {
+  const tokenHash = hashRefreshToken(refreshToken);
+
+  await prisma.refreshToken.updateMany({
+    where: { tokenHash, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+};
+
+export const generateVerificationCode = () => {
+  return randomInt(100000, 1000000).toString();
+};
+
+export const hashVerificationCode = async (code: string) => {
+  return bcrypt.hash(code, 10);
+};
+
+export const compareVerificationCode = async (code: string, hash: string) => {
+  return bcrypt.compare(code, hash);
+};
 
 export type SeedAdminOptions = {
   email?: string;

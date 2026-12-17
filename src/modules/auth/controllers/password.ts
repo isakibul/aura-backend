@@ -12,7 +12,7 @@ import {
   compareVerificationCode,
   generateVerificationCode,
   hashVerificationCode,
-} from "../services/verification.service";
+} from "../auth.service";
 
 const GENERIC_FORGOT_RESPONSE = {
   message: "If this email is registered, a password reset code has been sent.",

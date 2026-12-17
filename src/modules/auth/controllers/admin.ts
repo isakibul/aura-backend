@@ -1,83 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import jwt from "jsonwebtoken";
-import { z } from "zod";
 import { getAuthenticatedUser, isAdmin } from "@/lib/auth";
-import { getJwtSecret } from "@/lib/jwt";
 import { prisma } from "@/lib/prisma";
-import {
-  AccessTokenSchema,
-  AdminUserQuerySchema,
-  AdminUserUpdateSchema,
-} from "../auth.schema";
-
-const JwtPayloadSchema = z.object({
-  userId: z.string().min(1),
-  email: z.string().email(),
-  name: z.string().min(1),
-  role: z.string().min(1),
-});
-
-export const verifyAccessToken = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const authHeader = req.headers.authorization;
-    const bearerToken =
-      typeof authHeader === "string" && authHeader.startsWith("Bearer ")
-        ? authHeader.slice("Bearer ".length).trim()
-        : undefined;
-
-    const parseBody = AccessTokenSchema.safeParse({
-      accessToken: bearerToken ?? req.body?.accessToken,
-    });
-
-    if (!parseBody.success) {
-      return res.status(400).json({ error: parseBody.error.message });
-    }
-
-    const decodedUnknown = jwt.verify(
-      parseBody.data.accessToken,
-      getJwtSecret(),
-      { algorithms: ["HS256"] },
-    );
-
-    const parsedClaims = JwtPayloadSchema.safeParse(decodedUnknown);
-    if (!parsedClaims.success) {
-      return res.status(401).json({ message: "Invalid token" });
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { id: parsedClaims.data.userId },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        status: true,
-        verified: true,
-      },
-    });
-
-    if (!user || !user.verified || user.status !== "ACTIVE") {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    return res.status(200).json({
-      message: "Authorized",
-      user,
-    });
-  } catch (error) {
-    if (error instanceof jwt.TokenExpiredError) {
-      return res.status(401).json({ message: "Token expired" });
-    }
-    if (error instanceof jwt.JsonWebTokenError) {
-      return res.status(401).json({ message: "Invalid token" });
-    }
-    next(error);
-  }
-};
+import { AdminUserQuerySchema, AdminUserUpdateSchema } from "../auth.schema";
 
 export const listUsers = async (
   req: Request,
@@ -182,7 +106,6 @@ export const updateAuthUser = async (
       where: { id: targetId },
       select: { id: true },
     });
-
     if (!existing) {
       return res.status(404).json({ message: "User not found" });
     }

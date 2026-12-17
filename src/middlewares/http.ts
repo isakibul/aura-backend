@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import type { ErrorRequestHandler, RequestHandler } from "express";
-import { HttpError } from "@/errors/httpError";
+import { HttpError } from "@/lib/httpError";
 import type { Logger } from "@/lib/logger";
 
 declare module "express-serve-static-core" {

@@ -1,6 +1,6 @@
 import type Redis from "ioredis";
 import { createRedisClient } from "@/lib/redis";
-import { clearCart } from "../cart.service";
+import { clearCart } from "./cart.service";
 
 const CHANNEL_KEY = "__keyevent@0__:expired";
 let subscriber: Redis | null = null;

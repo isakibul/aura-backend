@@ -6,9 +6,13 @@ import { UserCreateSchema } from "../auth.schema";
 import {
   generateVerificationCode,
   hashVerificationCode,
-} from "../services/verification.service";
+} from "../auth.service";
 
-const register = async (req: Request, res: Response, next: NextFunction) => {
+export const register = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const parsedBody = UserCreateSchema.safeParse(req.body);
     if (!parsedBody.success) {
@@ -28,7 +32,6 @@ const register = async (req: Request, res: Response, next: NextFunction) => {
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(parsedBody.data.password, salt);
-
     const code = generateVerificationCode();
     const hashedCode = await hashVerificationCode(code);
 
@@ -36,10 +39,7 @@ const register = async (req: Request, res: Response, next: NextFunction) => {
     try {
       registration = await prisma.$transaction(async (tx) => {
         const createdUser = await tx.user.create({
-          data: {
-            ...parsedBody.data,
-            password: hashedPassword,
-          },
+          data: { ...parsedBody.data, password: hashedPassword },
           select: {
             id: true,
             email: true,
@@ -67,15 +67,11 @@ const register = async (req: Request, res: Response, next: NextFunction) => {
           select: { id: true },
         });
 
-        return {
-          user: createdUser,
-          verificationCodeId: verificationCode.id,
-        };
+        return { user: createdUser, verificationCodeId: verificationCode.id };
       });
     } catch (error) {
       if (typeof error === "object" && error && "code" in error) {
-        const errCode = (error as { code?: string }).code;
-        if (errCode === "P2002") {
+        if ((error as { code?: string }).code === "P2002") {
           return res.status(200).json({
             message:
               "If this email is eligible, a verification message will be sent shortly.",
@@ -104,5 +100,3 @@ const register = async (req: Request, res: Response, next: NextFunction) => {
     next(error);
   }
 };
-
-export default register;
