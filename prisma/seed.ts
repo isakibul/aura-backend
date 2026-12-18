@@ -13,10 +13,16 @@ type SeedProduct = {
   name: string;
   description: string;
   imageUrl: string;
+  images: string[];
   price: number;
   status: Status;
   initialStock: number;
 };
+
+const productImages = (slug: string, count = 1): string[] =>
+  Array.from({ length: count }, (_, idx) =>
+    idx === 0 ? `/products/${slug}.jpg` : `/products/${slug}-${idx + 1}.jpg`,
+  );
 
 const SEED_PRODUCTS: SeedProduct[] = [
   {
@@ -25,6 +31,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "75% CNC-milled anodized aluminum mechanical keyboard with hot-swappable tactile switches, warm backlit legends, coiled braided cable, and a knurled brass rotary knob.",
     imageUrl: "/products/mech-keyboard.jpg",
+    images: productImages("mech-keyboard", 2),
     price: 189,
     status: Status.PUBLISHED,
     initialStock: 24,
@@ -35,6 +42,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Sculpted low-latency wireless mouse with a 26,000 DPI optical sensor, magnetic scroll wheel, matte soft-touch shell, and 70-hour USB-C rechargeable battery.",
     imageUrl: "/products/ergo-mouse.jpg",
+    images: productImages("ergo-mouse", 3),
     price: 94,
     status: Status.PUBLISHED,
     initialStock: 38,
@@ -45,6 +53,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Closed-back over-ear headphones engineered with 45mm planar drivers, memory-foam lambskin earcups, active noise cancellation, and balanced analog/USB-C audio.",
     imageUrl: "/products/studio-headphones.jpg",
+    images: productImages("studio-headphones", 2),
     price: 249,
     status: Status.PUBLISHED,
     initialStock: 18,
@@ -55,6 +64,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "12-in-1 aluminum desktop hub delivering 96W host charging, dual 4K@60Hz display output, 2.5Gb Ethernet, UHS-II SD card reader, and three 40Gbps Thunderbolt ports.",
     imageUrl: "/products/thunderbolt-dock.jpg",
+    images: productImages("thunderbolt-dock", 2),
     price: 219,
     status: Status.PUBLISHED,
     initialStock: 15,
@@ -65,6 +75,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Counterbalanced articulated LED task lamp with CRI 97+ glare-free optics, stepless dimming from 2700K to 5000K, and a weighted matte-black aluminum base.",
     imageUrl: "/products/desk-lamp.jpg",
+    images: productImages("desk-lamp", 2),
     price: 119,
     status: Status.PUBLISHED,
     initialStock: 22,
@@ -75,6 +86,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Full-desk acoustic felt mat crafted from 100% Australian merino wool with stitched edges and a natural cork anti-slip backing. Measures 900 × 400 mm.",
     imageUrl: "/products/desk-mat.jpg",
+    images: productImages("desk-mat", 3),
     price: 58,
     status: Status.PUBLISHED,
     initialStock: 45,
@@ -85,6 +97,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Precision-machined solid aluminum riser elevating laptops to ergonomic eye level. Features open-air thermal ventilation, silicone grip pads, and cable pass-through.",
     imageUrl: "/products/laptop-stand.jpg",
+    images: productImages("laptop-stand", 1),
     price: 79,
     status: Status.PUBLISHED,
     initialStock: 30,
@@ -95,6 +108,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Compact 4K UHD camera with a large Sony STARVIS sensor, f/1.8 multi-element glass lens, dual beamforming mics, and an integrated magnetic privacy shutter.",
     imageUrl: "/products/webcam-4k.jpg",
+    images: productImages("webcam-4k", 1),
     price: 149,
     status: Status.PUBLISHED,
     initialStock: 20,
@@ -105,6 +119,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Broadcast-grade cardioid condenser mic with 24-bit/96kHz conversion, tactile brass gain dial, zero-latency headphone monitoring, and a weighted shock-mounted base.",
     imageUrl: "/products/usb-mic.jpg",
+    images: productImages("usb-mic", 1),
     price: 159,
     status: Status.PUBLISHED,
     initialStock: 16,
@@ -115,6 +130,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Ultra-slim Qi2-certified dual wireless charger wrapped in full-grain matte leather and anodized aluminum. Delivers up to 15W fast charging for phone and earbuds.",
     imageUrl: "/products/charging-pad.jpg",
+    images: productImages("charging-pad", 2),
     price: 68,
     status: Status.PUBLISHED,
     initialStock: 40,
@@ -125,6 +141,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Pocket-sized USB 3.2 Gen 2x2 solid-state drive reaching read speeds up to 2,000 MB/s. Housed in a ribbed thermal-dissipating aluminum enclosure with IP65 rating.",
     imageUrl: "/products/portable-ssd.jpg",
+    images: productImages("portable-ssd", 2),
     price: 179,
     status: Status.PUBLISHED,
     initialStock: 28,
@@ -135,6 +152,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Asymmetric optical LED bar that illuminates your desk with zero screen glare. Includes a wireless knurled brass rotary dial for effortless brightness and warmth control.",
     imageUrl: "/products/monitor-bar.jpg",
+    images: productImages("monitor-bar", 1),
     price: 89,
     status: Status.PUBLISHED,
     initialStock: 25,
@@ -151,6 +169,7 @@ async function main() {
         name: item.name,
         description: item.description,
         imageUrl: item.imageUrl,
+        images: item.images,
         price: item.price,
         status: item.status,
       },
@@ -159,6 +178,7 @@ async function main() {
         name: item.name,
         description: item.description,
         imageUrl: item.imageUrl,
+        images: item.images,
         price: item.price,
         status: item.status,
       },

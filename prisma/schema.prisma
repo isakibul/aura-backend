@@ -129,6 +129,7 @@ model Product {
   name        String
   description String?
   imageUrl    String?
+  images      String[] @default([])
   price       Decimal  @default(0) @db.Decimal(12, 2)
   inventoryId String?
   status      Status   @default(DRAFT)

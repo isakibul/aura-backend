@@ -1,10 +1,45 @@
 import type { Product } from "@prisma/client";
 import { AuthenticatedUser, isAdmin } from "@/lib/auth";
 
-export const serializeProduct = (product: Product) => ({
-  ...product,
-  price: Number(product.price),
-});
+export const serializeProduct = (product: Product) => {
+  const images =
+    product.images.length > 0
+      ? product.images
+      : product.imageUrl
+        ? [product.imageUrl]
+        : [];
+  return {
+    ...product,
+    imageUrl: images[0] ?? product.imageUrl ?? null,
+    images,
+    price: Number(product.price),
+  };
+};
+
+const normalizeProductImages = (input: {
+  imageUrl?: string | null;
+  images?: string[];
+}) => {
+  if (input.images !== undefined) {
+    const cleaned = Array.from(
+      new Set(input.images.map((url) => url.trim()).filter(Boolean)),
+    );
+    return {
+      images: cleaned,
+      imageUrl: cleaned[0] ?? null,
+    };
+  }
+
+  if (input.imageUrl !== undefined) {
+    const cleanedUrl = input.imageUrl?.trim() || null;
+    return {
+      imageUrl: cleanedUrl,
+      images: cleanedUrl ? [cleanedUrl] : [],
+    };
+  }
+
+  return {};
+};
 import { prisma } from "@/lib/prisma";
 import {
   createInventoryRecord,
@@ -21,7 +56,10 @@ export const createProductRecord = async (input: ProductCreateInput) => {
 
   try {
     product = await prisma.product.create({
-      data: input,
+      data: {
+        ...input,
+        ...normalizeProductImages(input),
+      },
     });
   } catch (error) {
     if (typeof error === "object" && error && "code" in error) {
@@ -80,7 +118,10 @@ export const updateProductRecord = async (
 
   const updatedProduct = await prisma.product.update({
     where: { id },
-    data: input,
+    data: {
+      ...input,
+      ...normalizeProductImages(input),
+    },
   });
 
   return {
