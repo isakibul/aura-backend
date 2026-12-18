@@ -55,3 +55,4 @@ npm run dev
 - `npm run build` — Generate Prisma client and compile TypeScript to `dist/`
 - `npm run start` — Run compiled production server
 - `npm run migrate:dev` / `npm run migrate:prod` — Run Prisma migrations
+- `npm run seed` — Seed 12 sample products and initial inventory (idempotent; safe to re-run)
