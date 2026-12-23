@@ -31,7 +31,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "75% CNC-milled anodized aluminum mechanical keyboard with hot-swappable tactile switches, warm backlit legends, coiled braided cable, and a knurled brass rotary knob.",
     imageUrl: "/products/mech-keyboard.jpg",
-    images: productImages("mech-keyboard", 2),
+    images: productImages("mech-keyboard", 3),
     price: 189,
     status: Status.PUBLISHED,
     initialStock: 24,
@@ -53,7 +53,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Closed-back over-ear headphones engineered with 45mm planar drivers, memory-foam lambskin earcups, active noise cancellation, and balanced analog/USB-C audio.",
     imageUrl: "/products/studio-headphones.jpg",
-    images: productImages("studio-headphones", 2),
+    images: productImages("studio-headphones", 3),
     price: 249,
     status: Status.PUBLISHED,
     initialStock: 18,
@@ -64,7 +64,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "12-in-1 aluminum desktop hub delivering 96W host charging, dual 4K@60Hz display output, 2.5Gb Ethernet, UHS-II SD card reader, and three 40Gbps Thunderbolt ports.",
     imageUrl: "/products/thunderbolt-dock.jpg",
-    images: productImages("thunderbolt-dock", 2),
+    images: productImages("thunderbolt-dock", 3),
     price: 219,
     status: Status.PUBLISHED,
     initialStock: 15,
@@ -75,7 +75,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Counterbalanced articulated LED task lamp with CRI 97+ glare-free optics, stepless dimming from 2700K to 5000K, and a weighted matte-black aluminum base.",
     imageUrl: "/products/desk-lamp.jpg",
-    images: productImages("desk-lamp", 2),
+    images: productImages("desk-lamp", 3),
     price: 119,
     status: Status.PUBLISHED,
     initialStock: 22,
@@ -97,7 +97,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Precision-machined solid aluminum riser elevating laptops to ergonomic eye level. Features open-air thermal ventilation, silicone grip pads, and cable pass-through.",
     imageUrl: "/products/laptop-stand.jpg",
-    images: productImages("laptop-stand", 1),
+    images: productImages("laptop-stand", 2),
     price: 79,
     status: Status.PUBLISHED,
     initialStock: 30,
@@ -108,7 +108,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Compact 4K UHD camera with a large Sony STARVIS sensor, f/1.8 multi-element glass lens, dual beamforming mics, and an integrated magnetic privacy shutter.",
     imageUrl: "/products/webcam-4k.jpg",
-    images: productImages("webcam-4k", 1),
+    images: productImages("webcam-4k", 3),
     price: 149,
     status: Status.PUBLISHED,
     initialStock: 20,
@@ -119,7 +119,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Broadcast-grade cardioid condenser mic with 24-bit/96kHz conversion, tactile brass gain dial, zero-latency headphone monitoring, and a weighted shock-mounted base.",
     imageUrl: "/products/usb-mic.jpg",
-    images: productImages("usb-mic", 1),
+    images: productImages("usb-mic", 3),
     price: 159,
     status: Status.PUBLISHED,
     initialStock: 16,
@@ -130,7 +130,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Ultra-slim Qi2-certified dual wireless charger wrapped in full-grain matte leather and anodized aluminum. Delivers up to 15W fast charging for phone and earbuds.",
     imageUrl: "/products/charging-pad.jpg",
-    images: productImages("charging-pad", 2),
+    images: productImages("charging-pad", 3),
     price: 68,
     status: Status.PUBLISHED,
     initialStock: 40,
@@ -141,7 +141,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Pocket-sized USB 3.2 Gen 2x2 solid-state drive reaching read speeds up to 2,000 MB/s. Housed in a ribbed thermal-dissipating aluminum enclosure with IP65 rating.",
     imageUrl: "/products/portable-ssd.jpg",
-    images: productImages("portable-ssd", 2),
+    images: productImages("portable-ssd", 3),
     price: 179,
     status: Status.PUBLISHED,
     initialStock: 28,
@@ -152,7 +152,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Asymmetric optical LED bar that illuminates your desk with zero screen glare. Includes a wireless knurled brass rotary dial for effortless brightness and warmth control.",
     imageUrl: "/products/monitor-bar.jpg",
-    images: productImages("monitor-bar", 1),
+    images: productImages("monitor-bar", 2),
     price: 89,
     status: Status.PUBLISHED,
     initialStock: 25,
