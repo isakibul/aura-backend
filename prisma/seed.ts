@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, Status } from "@prisma/client";
+import { CouponType, PrismaClient, Status } from "@prisma/client";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
@@ -8,15 +8,35 @@ const adapter = new PrismaPg({
 
 const prisma = new PrismaClient({ adapter });
 
+type SeedCategory = {
+  name: string;
+  slug: string;
+  description: string;
+};
+
 type SeedProduct = {
   sku: string;
+  slug: string;
   name: string;
+  brand: string;
+  categorySlug: string;
   description: string;
   imageUrl: string;
   images: string[];
   price: number;
+  compareAtPrice?: number;
   status: Status;
   initialStock: number;
+};
+
+type SeedCoupon = {
+  code: string;
+  description: string;
+  discountType: CouponType;
+  discountValue: number;
+  minOrderAmount: number;
+  maxDiscount?: number;
+  usageLimit?: number;
 };
 
 const productImages = (slug: string, count = 1): string[] =>
@@ -24,21 +44,51 @@ const productImages = (slug: string, count = 1): string[] =>
     idx === 0 ? `/products/${slug}.jpg` : `/products/${slug}-${idx + 1}.jpg`,
   );
 
+const SEED_CATEGORIES: SeedCategory[] = [
+  {
+    name: "Input & Control",
+    slug: "input-control",
+    description: "Tactile mechanical keyboards and precision wireless pointing devices.",
+  },
+  {
+    name: "Audio & Video",
+    slug: "audio-video",
+    description: "Studio-grade headphones, broadcast microphones, and 4K optics.",
+  },
+  {
+    name: "Power & Connectivity",
+    slug: "power-connectivity",
+    description: "Thunderbolt docks, high-speed NVMe storage, and wireless charging.",
+  },
+  {
+    name: "Desk Architecture",
+    slug: "desk-architecture",
+    description: "Task lighting, ergonomic aluminum risers, and acoustic desk surfaces.",
+  },
+];
+
 const SEED_PRODUCTS: SeedProduct[] = [
   {
     sku: "AURA-001",
+    slug: "mechanical-keyboard",
     name: "Mechanical Keyboard",
+    brand: "Aura Studio",
+    categorySlug: "input-control",
     description:
       "75% CNC-milled anodized aluminum mechanical keyboard with hot-swappable tactile switches, warm backlit legends, coiled braided cable, and a knurled brass rotary knob.",
     imageUrl: "/products/mech-keyboard.jpg",
     images: productImages("mech-keyboard", 3),
     price: 189,
+    compareAtPrice: 229,
     status: Status.PUBLISHED,
     initialStock: 24,
   },
   {
     sku: "AURA-002",
+    slug: "ergonomic-wireless-mouse",
     name: "Ergonomic Wireless Mouse",
+    brand: "Aura Studio",
+    categorySlug: "input-control",
     description:
       "Sculpted low-latency wireless mouse with a 26,000 DPI optical sensor, magnetic scroll wheel, matte soft-touch shell, and 70-hour USB-C rechargeable battery.",
     imageUrl: "/products/ergo-mouse.jpg",
@@ -49,18 +99,25 @@ const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     sku: "AURA-003",
+    slug: "studio-reference-headphones",
     name: "Studio Reference Headphones",
+    brand: "Aura Acoustics",
+    categorySlug: "audio-video",
     description:
       "Closed-back over-ear headphones engineered with 45mm planar drivers, memory-foam lambskin earcups, active noise cancellation, and balanced analog/USB-C audio.",
     imageUrl: "/products/studio-headphones.jpg",
     images: productImages("studio-headphones", 3),
     price: 249,
+    compareAtPrice: 299,
     status: Status.PUBLISHED,
     initialStock: 18,
   },
   {
     sku: "AURA-004",
+    slug: "thunderbolt-4-dock",
     name: "Thunderbolt 4 Dock",
+    brand: "Aura Hardware",
+    categorySlug: "power-connectivity",
     description:
       "12-in-1 aluminum desktop hub delivering 96W host charging, dual 4K@60Hz display output, 2.5Gb Ethernet, UHS-II SD card reader, and three 40Gbps Thunderbolt ports.",
     imageUrl: "/products/thunderbolt-dock.jpg",
@@ -71,18 +128,25 @@ const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     sku: "AURA-005",
+    slug: "architectural-desk-lamp",
     name: "Architectural Desk Lamp",
+    brand: "Aura Atelier",
+    categorySlug: "desk-architecture",
     description:
       "Counterbalanced articulated LED task lamp with CRI 97+ glare-free optics, stepless dimming from 2700K to 5000K, and a weighted matte-black aluminum base.",
     imageUrl: "/products/desk-lamp.jpg",
     images: productImages("desk-lamp", 3),
     price: 119,
+    compareAtPrice: 145,
     status: Status.PUBLISHED,
     initialStock: 22,
   },
   {
     sku: "AURA-006",
+    slug: "merino-wool-desk-mat",
     name: "Merino Wool Desk Mat",
+    brand: "Aura Atelier",
+    categorySlug: "desk-architecture",
     description:
       "Full-desk acoustic felt mat crafted from 100% Australian merino wool with stitched edges and a natural cork anti-slip backing. Measures 900 × 400 mm.",
     imageUrl: "/products/desk-mat.jpg",
@@ -93,7 +157,10 @@ const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     sku: "AURA-007",
+    slug: "aluminum-laptop-stand",
     name: "Aluminum Laptop Stand",
+    brand: "Aura Atelier",
+    categorySlug: "desk-architecture",
     description:
       "Precision-machined solid aluminum riser elevating laptops to ergonomic eye level. Features open-air thermal ventilation, silicone grip pads, and cable pass-through.",
     imageUrl: "/products/laptop-stand.jpg",
@@ -104,7 +171,10 @@ const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     sku: "AURA-008",
+    slug: "4k-studio-webcam",
     name: "4K Studio Webcam",
+    brand: "Aura Optics",
+    categorySlug: "audio-video",
     description:
       "Compact 4K UHD camera with a large Sony STARVIS sensor, f/1.8 multi-element glass lens, dual beamforming mics, and an integrated magnetic privacy shutter.",
     imageUrl: "/products/webcam-4k.jpg",
@@ -115,7 +185,10 @@ const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     sku: "AURA-009",
+    slug: "usb-c-condenser-microphone",
     name: "USB-C Condenser Microphone",
+    brand: "Aura Acoustics",
+    categorySlug: "audio-video",
     description:
       "Broadcast-grade cardioid condenser mic with 24-bit/96kHz conversion, tactile brass gain dial, zero-latency headphone monitoring, and a weighted shock-mounted base.",
     imageUrl: "/products/usb-mic.jpg",
@@ -126,7 +199,10 @@ const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     sku: "AURA-010",
+    slug: "wireless-charging-pad",
     name: "Wireless Charging Pad",
+    brand: "Aura Hardware",
+    categorySlug: "power-connectivity",
     description:
       "Ultra-slim Qi2-certified dual wireless charger wrapped in full-grain matte leather and anodized aluminum. Delivers up to 15W fast charging for phone and earbuds.",
     imageUrl: "/products/charging-pad.jpg",
@@ -137,18 +213,25 @@ const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     sku: "AURA-011",
+    slug: "nvme-portable-ssd-2tb",
     name: "NVMe Portable SSD 2TB",
+    brand: "Aura Hardware",
+    categorySlug: "power-connectivity",
     description:
       "Pocket-sized USB 3.2 Gen 2x2 solid-state drive reaching read speeds up to 2,000 MB/s. Housed in a ribbed thermal-dissipating aluminum enclosure with IP65 rating.",
     imageUrl: "/products/portable-ssd.jpg",
     images: productImages("portable-ssd", 3),
     price: 179,
+    compareAtPrice: 209,
     status: Status.PUBLISHED,
     initialStock: 28,
   },
   {
     sku: "AURA-012",
+    slug: "monitor-light-bar",
     name: "Monitor Light Bar",
+    brand: "Aura Atelier",
+    categorySlug: "desk-architecture",
     description:
       "Asymmetric optical LED bar that illuminates your desk with zero screen glare. Includes a wireless knurled brass rotary dial for effortless brightness and warmth control.",
     imageUrl: "/products/monitor-bar.jpg",
@@ -159,27 +242,73 @@ const SEED_PRODUCTS: SeedProduct[] = [
   },
 ];
 
-async function main() {
-  console.log(`Seeding ${SEED_PRODUCTS.length} Aura Shop products...`);
+const SEED_COUPONS: SeedCoupon[] = [
+  {
+    code: "WELCOME10",
+    description: "10% off your order (up to $50)",
+    discountType: CouponType.PERCENTAGE,
+    discountValue: 10,
+    minOrderAmount: 0,
+    maxDiscount: 50,
+  },
+  {
+    code: "AURA25",
+    description: "$25 off orders of $150 or more",
+    discountType: CouponType.FIXED,
+    discountValue: 25,
+    minOrderAmount: 150,
+  },
+  {
+    code: "SAVE15",
+    description: "15% off workspace bundles over $200",
+    discountType: CouponType.PERCENTAGE,
+    discountValue: 15,
+    minOrderAmount: 200,
+    maxDiscount: 75,
+  },
+];
 
+async function main() {
+  console.log(`Seeding ${SEED_CATEGORIES.length} categories...`);
+  const categoryMap = new Map<string, string>();
+  for (const cat of SEED_CATEGORIES) {
+    const saved = await prisma.category.upsert({
+      where: { slug: cat.slug },
+      update: { name: cat.name, description: cat.description },
+      create: cat,
+    });
+    categoryMap.set(cat.slug, saved.id);
+    console.log(`  ✓ Category: ${saved.name}`);
+  }
+
+  console.log(`Seeding ${SEED_PRODUCTS.length} Aura Shop products...`);
   for (const item of SEED_PRODUCTS) {
+    const categoryId = categoryMap.get(item.categorySlug) ?? null;
     const product = await prisma.product.upsert({
       where: { sku: item.sku },
       update: {
+        slug: item.slug,
         name: item.name,
+        brand: item.brand,
+        categoryId,
         description: item.description,
         imageUrl: item.imageUrl,
         images: item.images,
         price: item.price,
+        compareAtPrice: item.compareAtPrice ?? null,
         status: item.status,
       },
       create: {
         sku: item.sku,
+        slug: item.slug,
         name: item.name,
+        brand: item.brand,
+        categoryId,
         description: item.description,
         imageUrl: item.imageUrl,
         images: item.images,
         price: item.price,
+        compareAtPrice: item.compareAtPrice ?? null,
         status: item.status,
       },
     });
@@ -216,6 +345,29 @@ async function main() {
     console.log(
       `  ✓ ${product.sku} — ${product.name} ($${item.price.toFixed(2)}, stock: ${inventory.quantity})`,
     );
+  }
+
+  console.log(`Seeding ${SEED_COUPONS.length} coupons...`);
+  for (const coupon of SEED_COUPONS) {
+    await prisma.coupon.upsert({
+      where: { code: coupon.code },
+      update: {
+        description: coupon.description,
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
+        minOrderAmount: coupon.minOrderAmount,
+        maxDiscount: coupon.maxDiscount ?? null,
+      },
+      create: {
+        code: coupon.code,
+        description: coupon.description,
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
+        minOrderAmount: coupon.minOrderAmount,
+        maxDiscount: coupon.maxDiscount ?? null,
+      },
+    });
+    console.log(`  ✓ Coupon: ${coupon.code}`);
   }
 
   console.log("Seed complete!");

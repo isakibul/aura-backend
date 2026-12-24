@@ -3,11 +3,15 @@ import { z } from "zod";
 
 const ProductBaseSchema = z.object({
   sku: z.string().trim().min(3).max(10).toUpperCase(),
+  slug: z.string().trim().min(2).max(200).optional().nullable(),
   name: z.string().trim().min(3).max(255),
+  brand: z.string().trim().max(120).optional().nullable(),
   description: z.string().max(1000).optional(),
   imageUrl: z.string().trim().max(2000).optional().nullable(),
   images: z.array(z.string().trim().min(1).max(2000)).max(10).optional(),
   price: z.number().nonnegative(),
+  compareAtPrice: z.number().nonnegative().optional().nullable(),
+  categoryId: z.string().trim().min(1).optional().nullable(),
   status: z.nativeEnum(Status),
 });
 
@@ -27,6 +31,18 @@ export const ProductQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).optional().default(20),
   status: z.nativeEnum(Status).optional(),
   search: z.string().trim().optional(),
+  category: z.string().trim().optional(),
+  brand: z.string().trim().optional(),
+  minPrice: z.coerce.number().nonnegative().optional(),
+  maxPrice: z.coerce.number().nonnegative().optional(),
+  inStock: z
+    .union([z.boolean(), z.enum(["true", "false", "1", "0"])])
+    .transform((v) => v === true || v === "true" || v === "1")
+    .optional(),
+  sort: z
+    .enum(["newest", "price_asc", "price_desc", "rating"])
+    .optional()
+    .default("newest"),
 });
 
 export const UploadImageSchema = z.object({

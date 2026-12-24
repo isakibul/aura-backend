@@ -43,6 +43,7 @@ export const getProductDetails = async (
       ...serializeProduct(result.product),
       stock: result.stock,
       stockStatus: result.stockStatus,
+      relatedProducts: result.relatedProducts,
     });
   } catch (err) {
     next(err);

@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { recordAuditLog } from "@/lib/audit";
 import { getAuthenticatedUser, isAdmin } from "@/lib/auth";
 import {
   ProductCreateDTOSchema,
@@ -38,6 +39,14 @@ export const createProduct = async (
       return res.status(409).json({ message: result.message });
     }
 
+    recordAuditLog({
+      actor: user,
+      action: "CREATE_PRODUCT",
+      entity: "Product",
+      entityId: result.product.id,
+      metadata: { sku: result.product.sku, name: result.product.name },
+    });
+
     return res.status(201).json(serializeProduct(result.product));
   } catch (err) {
     next(err);
@@ -68,6 +77,14 @@ export const updateProduct = async (
       return res.status(404).json({ message: "Product not found" });
     }
 
+    recordAuditLog({
+      actor: user,
+      action: "UPDATE_PRODUCT",
+      entity: "Product",
+      entityId: result.product.id,
+      metadata: { sku: result.product.sku, name: result.product.name },
+    });
+
     return res.status(200).json({ data: serializeProduct(result.product) });
   } catch (error) {
     next(error);
@@ -92,6 +109,13 @@ export const deleteProduct = async (
     if (result.status === "not_found") {
       return res.status(404).json({ message: "Product not found" });
     }
+
+    recordAuditLog({
+      actor: user,
+      action: "DELETE_PRODUCT",
+      entity: "Product",
+      entityId: String(req.params.id),
+    });
 
     return res.status(200).json({ message: "Product deleted" });
   } catch (error) {

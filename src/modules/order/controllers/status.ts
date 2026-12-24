@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { getAuthenticatedUser } from "@/lib/auth";
-import { OrderStatusUpdateSchema } from "../order.schema";
+import { OrderCancelSchema, OrderStatusUpdateSchema } from "../order.schema";
 import { cancelOrderById, updateOrderStatusById } from "../order.service";
 
 export const cancelOrder = async (
@@ -14,7 +14,10 @@ export const cancelOrder = async (
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const result = await cancelOrderById(String(req.params.id), user);
+    const parsed = OrderCancelSchema.safeParse(req.body ?? {});
+    const reason = parsed.success ? parsed.data.reason : undefined;
+
+    const result = await cancelOrderById(String(req.params.id), user, reason);
     if (result.status === "not_found") {
       return res.status(404).json({ message: "Order not found" });
     }
@@ -51,6 +54,10 @@ export const updateOrderStatus = async (
       String(req.params.id),
       parsedBody.data.status,
       user,
+      {
+        trackingNumber: parsedBody.data.trackingNumber,
+        carrier: parsedBody.data.carrier,
+      },
     );
     if (result.status === "forbidden") {
       return res.status(403).json({ message: "Forbidden" });

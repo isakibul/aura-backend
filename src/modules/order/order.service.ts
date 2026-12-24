@@ -1,3 +1,4 @@
+import { recordAuditLog } from "@/lib/audit";
 import { AuthenticatedUser, isAdmin } from "@/lib/auth";
 import { HttpError } from "@/lib/httpError";
 import { prisma } from "@/lib/prisma";
@@ -5,7 +6,11 @@ import {
   getCartItems,
   handleClearCartEvent,
 } from "@/modules/cart/cart.service";
+import { evaluateCoupon } from "@/modules/coupon/coupon.service";
 import { dispatchEmailEvent } from "@/modules/email/email.service";
+
+const FREE_SHIPPING_THRESHOLD = 100;
+const FLAT_SHIPPING_FEE = 10;
 
 type CheckoutSideEffects = {
   orderId: string;
@@ -19,6 +24,7 @@ export type ShippingSnapshot = {
   shippingPhone?: string;
   shippingAddress?: string;
   paymentMethod?: string;
+  couponCode?: string;
 };
 
 const findOrderByCartSession = (cartSessionId: string) => {
@@ -38,7 +44,8 @@ export type CheckoutResult =
       order: Awaited<ReturnType<typeof findOrderByCartSession>>;
     }
   | { status: "forbidden" }
-  | { status: "empty_cart" };
+  | { status: "empty_cart" }
+  | { status: "invalid_coupon"; message: string };
 
 export const runCheckoutSideEffects = async ({
   orderId,
@@ -49,8 +56,8 @@ export const runCheckoutSideEffects = async ({
   dispatchEmailEvent({
     eventId: `${orderId}:email`,
     recipient,
-    subject: "Order Confirmation",
-    body: `Thank you for your order. Your order id is ${orderId}. Your order total is $${String(grandTotal)}`,
+    subject: "Order Confirmation — Aura Shop",
+    body: `Thank you for your order!\n\nOrder ID: ${orderId}\nOrder Total: $${Number(grandTotal).toFixed(2)}\n\nWe will notify you once your order is confirmed and shipped.`,
     source: "Checkout",
   });
 
@@ -126,9 +133,26 @@ export const checkoutCart = async (
     }),
   );
 
-  const subtotal = productDetails.reduce((acc, item) => acc + item.total, 0);
+  const subtotal = Number(
+    productDetails.reduce((acc, item) => acc + item.total, 0).toFixed(2),
+  );
+
+  let discount = 0;
+  let appliedCouponCode: string | null = null;
+  if (shipping?.couponCode) {
+    const evalResult = await evaluateCoupon(shipping.couponCode, subtotal);
+    if (!evalResult.valid) {
+      return { status: "invalid_coupon", message: evalResult.message };
+    }
+    discount = evalResult.discount;
+    appliedCouponCode = evalResult.coupon.code;
+  }
+
+  const discountedSubtotal = Math.max(0, subtotal - discount);
+  const shippingFee =
+    discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_FEE;
   const tax = 0;
-  const grandTotal = subtotal + tax;
+  const grandTotal = Number((discountedSubtotal + shippingFee + tax).toFixed(2));
 
   try {
     const order = await prisma.order.create({
@@ -150,14 +174,26 @@ export const checkoutCart = async (
           ? { paymentMethod: shipping.paymentMethod }
           : {}),
         subtotal,
+        discount,
+        shippingFee,
         tax,
         grandTotal,
+        ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
         orderItems: {
           create: productDetails.map((item) => ({ ...item })),
         },
       },
       include: { orderItems: true },
     });
+
+    if (appliedCouponCode) {
+      await prisma.coupon
+        .update({
+          where: { code: appliedCouponCode },
+          data: { usedCount: { increment: 1 } },
+        })
+        .catch(() => undefined);
+    }
 
     await runCheckoutSideEffects({
       orderId: order.id,
@@ -236,7 +272,37 @@ export const getAuthorizedOrderById = async (
   return { status: "found" as const, order };
 };
 
-export const cancelOrderById = async (id: string, user: AuthenticatedUser) => {
+const restoreOrderInventory = async (
+  items: { productId: string; quantity: number }[],
+) => {
+  for (const item of items) {
+    const inv = await prisma.inventory.findUnique({
+      where: { productId: item.productId },
+    });
+    if (!inv) continue;
+    const nextQty = inv.quantity + item.quantity;
+    await prisma.inventory.update({
+      where: { id: inv.id },
+      data: {
+        quantity: nextQty,
+        histories: {
+          create: {
+            actionType: "In",
+            quantityChanged: item.quantity,
+            lastQuantity: inv.quantity,
+            newQuantity: nextQty,
+          },
+        },
+      },
+    });
+  }
+};
+
+export const cancelOrderById = async (
+  id: string,
+  user: AuthenticatedUser,
+  reason?: string,
+) => {
   const existing = await getAuthorizedOrderById(id, user);
   if (existing.status !== "found") {
     return existing;
@@ -254,32 +320,253 @@ export const cancelOrderById = async (id: string, user: AuthenticatedUser) => {
 
   const order = await prisma.order.update({
     where: { id },
-    data: { status: "CANCELLED" },
+    data: {
+      status: "CANCELLED",
+      cancelledAt: new Date(),
+      ...(reason ? { cancelReason: reason } : {}),
+    },
     include: { orderItems: true },
   });
 
+  await restoreOrderInventory(existing.order.orderItems).catch((err) => {
+    console.error(`[order] Failed to restore stock for order ${id}:`, err);
+  });
+
+  dispatchEmailEvent({
+    eventId: `${order.id}:status:CANCELLED`,
+    recipient: order.userEmail,
+    subject: `Order Cancelled (${order.id.slice(0, 8)}) — Aura Shop`,
+    body: `Your order ${order.id} has been cancelled.${reason ? `\nReason: ${reason}` : ""}\nReserved items have been returned to stock.`,
+    source: "OrderStatus",
+  });
+
+  if (isAdmin(user)) {
+    recordAuditLog({
+      actor: user,
+      action: "CANCEL_ORDER",
+      entity: "Order",
+      entityId: order.id,
+      metadata: { reason: reason ?? null },
+    });
+  }
+
   return { status: "cancelled" as const, order };
+};
+
+const statusEmailCopy: Record<
+  string,
+  { subject: (id: string) => string; body: (order: { id: string; carrier?: string | null; trackingNumber?: string | null }) => string }
+> = {
+  CONFIRMED: {
+    subject: (id) => `Order Confirmed (${id.slice(0, 8)}) — Aura Shop`,
+    body: (o) => `Good news! Your order ${o.id} has been confirmed and is being prepared for dispatch.`,
+  },
+  SHIPPED: {
+    subject: (id) => `Order Shipped (${id.slice(0, 8)}) — Aura Shop`,
+    body: (o) =>
+      `Your order ${o.id} is on its way!${o.carrier ? `\nCarrier: ${o.carrier}` : ""}${o.trackingNumber ? `\nTracking Number: ${o.trackingNumber}` : ""}`,
+  },
+  DELIVERED: {
+    subject: (id) => `Order Delivered (${id.slice(0, 8)}) — Aura Shop`,
+    body: (o) => `Your order ${o.id} has been delivered. We hope you enjoy your Aura Shop essentials!`,
+  },
+  CANCELLED: {
+    subject: (id) => `Order Cancelled (${id.slice(0, 8)}) — Aura Shop`,
+    body: (o) => `Your order ${o.id} has been cancelled.`,
+  },
 };
 
 export const updateOrderStatusById = async (
   id: string,
   status: "PENDING" | "CONFIRMED" | "SHIPPED" | "DELIVERED" | "CANCELLED",
   user: AuthenticatedUser,
+  tracking?: { trackingNumber?: string | null; carrier?: string | null },
 ) => {
   if (!isAdmin(user)) {
     return { status: "forbidden" as const };
   }
 
-  const existing = await prisma.order.findUnique({ where: { id } });
+  const existing = await prisma.order.findUnique({
+    where: { id },
+    include: { orderItems: true },
+  });
   if (!existing) {
     return { status: "not_found" as const };
   }
 
   const order = await prisma.order.update({
     where: { id },
-    data: { status },
+    data: {
+      status,
+      ...(tracking?.trackingNumber !== undefined
+        ? { trackingNumber: tracking.trackingNumber }
+        : {}),
+      ...(tracking?.carrier !== undefined ? { carrier: tracking.carrier } : {}),
+      ...(status === "CANCELLED" && !existing.cancelledAt
+        ? { cancelledAt: new Date() }
+        : {}),
+    },
     include: { orderItems: true },
   });
 
+  if (status === "CANCELLED" && existing.status !== "CANCELLED") {
+    await restoreOrderInventory(existing.orderItems).catch(() => undefined);
+  }
+
+  if (status !== existing.status && statusEmailCopy[status]) {
+    const copy = statusEmailCopy[status];
+    dispatchEmailEvent({
+      eventId: `${order.id}:status:${status}:${Date.now()}`,
+      recipient: order.userEmail,
+      subject: copy.subject(order.id),
+      body: copy.body(order),
+      source: "OrderStatus",
+    });
+  }
+
+  recordAuditLog({
+    actor: user,
+    action: "UPDATE_ORDER_STATUS",
+    entity: "Order",
+    entityId: order.id,
+    metadata: {
+      from: existing.status,
+      to: status,
+      trackingNumber: order.trackingNumber,
+      carrier: order.carrier,
+    },
+  });
+
   return { status: "updated" as const, order };
+};
+
+export const getOrderAnalytics = async (days = 14) => {
+  const safeDays = Math.min(Math.max(days, 7), 90);
+  const since = new Date();
+  since.setDate(since.getDate() - (safeDays - 1));
+  since.setHours(0, 0, 0, 0);
+
+  const [orders, lowStockCount] = await Promise.all([
+    prisma.order.findMany({
+      include: { orderItems: true },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.inventory.count({ where: { quantity: { lte: 5 } } }),
+  ]);
+
+  const activeOrders = orders.filter((o) => o.status !== "CANCELLED");
+  const totalRevenue = activeOrders.reduce(
+    (sum, o) => sum + Number(o.grandTotal),
+    0,
+  );
+  const averageOrderValue =
+    activeOrders.length > 0 ? totalRevenue / activeOrders.length : 0;
+
+  // Daily series for last `safeDays` days
+  const seriesMap = new Map<string, { date: string; revenue: number; orders: number }>();
+  for (let i = 0; i < safeDays; i++) {
+    const d = new Date(since);
+    d.setDate(since.getDate() + i);
+    const key = d.toISOString().slice(0, 10);
+    seriesMap.set(key, { date: key, revenue: 0, orders: 0 });
+  }
+
+  for (const order of activeOrders) {
+    const key = order.createdAt.toISOString().slice(0, 10);
+    const bucket = seriesMap.get(key);
+    if (bucket) {
+      bucket.revenue = Number((bucket.revenue + Number(order.grandTotal)).toFixed(2));
+      bucket.orders += 1;
+    }
+  }
+
+  // Status breakdown
+  const statusBreakdown = orders.reduce<Record<string, number>>((acc, o) => {
+    acc[o.status] = (acc[o.status] || 0) + 1;
+    return acc;
+  }, {});
+
+  // Top-selling products
+  const productTotals = new Map<
+    string,
+    { productId: string; productName: string; sku: string; unitsSold: number; revenue: number }
+  >();
+  for (const order of activeOrders) {
+    for (const item of order.orderItems) {
+      const curr = productTotals.get(item.productId) ?? {
+        productId: item.productId,
+        productName: item.productName,
+        sku: item.sku,
+        unitsSold: 0,
+        revenue: 0,
+      };
+      curr.unitsSold += item.quantity;
+      curr.revenue = Number((curr.revenue + Number(item.total)).toFixed(2));
+      productTotals.set(item.productId, curr);
+    }
+  }
+
+  const topProducts = Array.from(productTotals.values())
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 5);
+
+  return {
+    totalRevenue: Number(totalRevenue.toFixed(2)),
+    totalOrders: orders.length,
+    activeOrders: activeOrders.length,
+    averageOrderValue: Number(averageOrderValue.toFixed(2)),
+    lowStockCount,
+    statusBreakdown,
+    revenueSeries: Array.from(seriesMap.values()),
+    topProducts,
+  };
+};
+
+const csvEscape = (value: unknown) => {
+  const str = String(value ?? "");
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+};
+
+export const exportOrdersCsv = async () => {
+  const orders = await prisma.order.findMany({
+    include: { orderItems: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const headers = [
+    "Order ID",
+    "Date",
+    "Status",
+    "Customer Name",
+    "Customer Email",
+    "Items",
+    "Subtotal",
+    "Discount",
+    "Shipping",
+    "Grand Total",
+    "Coupon",
+    "Carrier",
+    "Tracking",
+  ];
+
+  const rows = orders.map((o) => [
+    o.id,
+    o.createdAt.toISOString(),
+    o.status,
+    o.userName,
+    o.userEmail,
+    o.orderItems.map((i) => `${i.productName} x${i.quantity}`).join("; "),
+    Number(o.subtotal).toFixed(2),
+    Number(o.discount).toFixed(2),
+    Number(o.shippingFee).toFixed(2),
+    Number(o.grandTotal).toFixed(2),
+    o.couponCode ?? "",
+    o.carrier ?? "",
+    o.trackingNumber ?? "",
+  ]);
+
+  return [headers, ...rows].map((row) => row.map(csvEscape).join(",")).join("\n");
 };

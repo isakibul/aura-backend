@@ -11,13 +11,19 @@ import {
   createRequestContext,
   notFoundHandler,
 } from "@/middlewares/http";
+import { addressRouter } from "@/modules/address/address.routes";
+import { auditRouter } from "@/modules/audit/audit.routes";
 import { authRouter } from "@/modules/auth/auth.routes";
 import { cartRouter } from "@/modules/cart/cart.routes";
+import { categoryRouter } from "@/modules/category/category.routes";
+import { couponRouter } from "@/modules/coupon/coupon.routes";
 import { emailRouter } from "@/modules/email/email.routes";
 import { inventoryRouter } from "@/modules/inventory/inventory.routes";
 import { orderRouter } from "@/modules/order/order.routes";
 import { productRouter } from "@/modules/product/product.routes";
+import { reviewRouter } from "@/modules/review/review.routes";
 import { userRouter } from "@/modules/user/user.routes";
+import { wishlistRouter } from "@/modules/wishlist/wishlist.routes";
 
 export const logger = createLogger(SERVICE_NAME);
 
@@ -66,10 +72,16 @@ export const createApp = () => {
   app.use("/api", authRouter);
   app.use("/api", userRouter);
   app.use("/api", emailRouter);
+  app.use("/api", categoryRouter);
   app.use("/api", productRouter);
+  app.use("/api", reviewRouter);
+  app.use("/api", wishlistRouter);
+  app.use("/api", addressRouter);
+  app.use("/api", couponRouter);
   app.use("/api", inventoryRouter);
   app.use("/api", cartRouter);
   app.use("/api", orderRouter);
+  app.use("/api", auditRouter);
 
   app.use(notFoundHandler);
   app.use(createErrorHandler({ logger }));

@@ -25,24 +25,24 @@ export const checkout = async (
       shippingPhone,
       shippingAddress,
       paymentMethod,
+      couponCode,
     } = parsedBody.data;
-    const hasShipping = Boolean(
-      shippingName || shippingPhone || shippingAddress,
-    );
-    const result = hasShipping
-      ? await checkoutCart(cartSessionId, user, {
-          shippingName,
-          shippingPhone,
-          shippingAddress,
-          paymentMethod,
-        })
-      : await checkoutCart(cartSessionId, user);
+    const result = await checkoutCart(cartSessionId, user, {
+      shippingName,
+      shippingPhone,
+      shippingAddress,
+      paymentMethod,
+      couponCode,
+    });
 
     if (result.status === "forbidden") {
       return res.status(403).json({ message: "Forbidden" });
     }
     if (result.status === "empty_cart") {
       return res.status(400).json({ message: "Cart is empty" });
+    }
+    if (result.status === "invalid_coupon") {
+      return res.status(400).json({ message: result.message });
     }
 
     return res
