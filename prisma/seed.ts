@@ -164,7 +164,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Precision-machined solid aluminum riser elevating laptops to ergonomic eye level. Features open-air thermal ventilation, silicone grip pads, and cable pass-through.",
     imageUrl: "/products/laptop-stand.jpg",
-    images: productImages("laptop-stand", 2),
+    images: productImages("laptop-stand", 3),
     price: 79,
     status: Status.PUBLISHED,
     initialStock: 30,
@@ -235,7 +235,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Asymmetric optical LED bar that illuminates your desk with zero screen glare. Includes a wireless knurled brass rotary dial for effortless brightness and warmth control.",
     imageUrl: "/products/monitor-bar.jpg",
-    images: productImages("monitor-bar", 2),
+    images: productImages("monitor-bar", 3),
     price: 89,
     status: Status.PUBLISHED,
     initialStock: 25,
