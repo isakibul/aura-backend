@@ -1,4 +1,6 @@
+import { Status } from "@prisma/client";
 import type { NextFunction, Request, Response } from "express";
+import { getAuthenticatedUser, isAdmin } from "@/lib/auth";
 import { ProductQuerySchema } from "../product.schema";
 import {
   getProductDetailsRecord,
@@ -17,7 +19,13 @@ export const getProducts = async (
       return res.status(400).json({ errors: parsedQuery.error.message });
     }
 
-    const { products, meta } = await listProducts(parsedQuery.data);
+    const user = getAuthenticatedUser(req);
+    const admin = Boolean(user && isAdmin(user));
+    const query = admin
+      ? parsedQuery.data
+      : { ...parsedQuery.data, status: Status.PUBLISHED };
+
+    const { products, meta } = await listProducts(query);
 
     return res.json({
       data: products.map(serializeProduct),
@@ -36,6 +44,12 @@ export const getProductDetails = async (
   try {
     const result = await getProductDetailsRecord(req.params.id);
     if (result.status === "not_found") {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    const user = getAuthenticatedUser(req);
+    const admin = Boolean(user && isAdmin(user));
+    if (!admin && result.product.status !== Status.PUBLISHED) {
       return res.status(404).json({ message: "Product not found" });
     }
 

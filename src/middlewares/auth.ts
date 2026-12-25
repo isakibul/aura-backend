@@ -78,3 +78,54 @@ export const requireAdmin = (
   }
   return next();
 };
+
+export const optionalAuth = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return next();
+  }
+
+  const token = authHeader.slice(7).trim();
+  if (!token) return next();
+
+  try {
+    const decoded = jwt.verify(token, getJwtSecret(), {
+      algorithms: ["HS256"],
+    }) as TokenPayload;
+
+    if (!decoded || typeof decoded !== "object" || !decoded.userId) {
+      return next();
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        verified: true,
+        status: true,
+      },
+    });
+
+    if (user && user.verified && user.status === "ACTIVE") {
+      const authenticatedUser = {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+      };
+      req.user = authenticatedUser;
+      res.locals.user = authenticatedUser;
+    }
+  } catch {
+    // Ignore invalid/expired token on public endpoints
+  }
+
+  return next();
+};

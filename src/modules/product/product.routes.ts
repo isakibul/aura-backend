@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAuth } from "@/middlewares/auth";
+import { optionalAuth, requireAuth } from "@/middlewares/auth";
 import {
   createProduct,
   deleteProduct,
@@ -11,9 +11,9 @@ import {
 
 export const productRouter = Router();
 
-productRouter.get("/products", getProducts);
+productRouter.get("/products", optionalAuth, getProducts);
 productRouter.post("/products/upload-image", requireAuth, uploadProductImage);
 productRouter.post("/products", requireAuth, createProduct);
-productRouter.get("/products/:id", getProductDetails);
+productRouter.get("/products/:id", optionalAuth, getProductDetails);
 productRouter.put("/products/:id", requireAuth, updateProduct);
 productRouter.delete("/products/:id", requireAuth, deleteProduct);
