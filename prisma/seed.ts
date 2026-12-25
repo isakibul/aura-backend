@@ -39,9 +39,16 @@ type SeedCoupon = {
   usageLimit?: number;
 };
 
+const ASSET_BASE_URL = (
+  process.env.PUBLIC_URL || `http://localhost:${process.env.PORT || 8081}`
+).replace(/\/$/, "");
+
+const productAsset = (filename: string) =>
+  `${ASSET_BASE_URL}/products/${filename}`;
+
 const productImages = (slug: string, count = 1): string[] =>
   Array.from({ length: count }, (_, idx) =>
-    idx === 0 ? `/products/${slug}.jpg` : `/products/${slug}-${idx + 1}.jpg`,
+    productAsset(idx === 0 ? `${slug}.jpg` : `${slug}-${idx + 1}.jpg`),
   );
 
 const SEED_CATEGORIES: SeedCategory[] = [
@@ -292,7 +299,7 @@ async function main() {
         brand: item.brand,
         categoryId,
         description: item.description,
-        imageUrl: item.imageUrl,
+        imageUrl: item.images[0] ?? item.imageUrl,
         images: item.images,
         price: item.price,
         compareAtPrice: item.compareAtPrice ?? null,
@@ -305,7 +312,7 @@ async function main() {
         brand: item.brand,
         categoryId,
         description: item.description,
-        imageUrl: item.imageUrl,
+        imageUrl: item.images[0] ?? item.imageUrl,
         images: item.images,
         price: item.price,
         compareAtPrice: item.compareAtPrice ?? null,

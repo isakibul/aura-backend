@@ -1,3 +1,4 @@
+import path from "node:path";
 import cors from "cors";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
@@ -44,7 +45,17 @@ export const createApp = () => {
       exposedHeaders: ["x-cart-session-id", "x-request-id"],
     }),
   );
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+    }),
+  );
+  app.use(
+    "/products",
+    express.static(path.resolve(process.cwd(), "public/products"), {
+      maxAge: "7d",
+    }),
+  );
   app.use(createRequestContext({ logger }));
   app.use(createHttpLogger({ logger }));
 
