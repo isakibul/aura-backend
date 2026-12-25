@@ -16,6 +16,18 @@ import {
   verifyEmail,
 } from "./controllers";
 
+const registerLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  keyPrefix: "register",
+});
+
+const refreshLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  keyPrefix: "refresh",
+});
+
 const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 10,
@@ -30,9 +42,9 @@ const verificationLimiter = createRateLimiter({
 
 export const authRouter = Router();
 
-authRouter.post("/auth/register", register);
+authRouter.post("/auth/register", registerLimiter, register);
 authRouter.post("/auth/login", loginLimiter, login);
-authRouter.post("/auth/refresh-token", refreshToken);
+authRouter.post("/auth/refresh-token", refreshLimiter, refreshToken);
 authRouter.post("/auth/logout", logout);
 authRouter.post("/auth/verify-email", verificationLimiter, verifyEmail);
 authRouter.post(
