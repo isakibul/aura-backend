@@ -1,14 +1,24 @@
 import { Status } from "@prisma/client";
 import { z } from "zod";
 
+const SafeImageUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(2000)
+  .refine(
+    (val) => /^(\/(?!\/)|https?:\/\/)/i.test(val),
+    "Image URL must be an http(s) URL or a root-relative path",
+  );
+
 const ProductBaseSchema = z.object({
   sku: z.string().trim().min(3).max(10).toUpperCase(),
   slug: z.string().trim().min(2).max(200).optional().nullable(),
   name: z.string().trim().min(3).max(255),
   brand: z.string().trim().max(120).optional().nullable(),
   description: z.string().max(1000).optional(),
-  imageUrl: z.string().trim().max(2000).optional().nullable(),
-  images: z.array(z.string().trim().min(1).max(2000)).max(10).optional(),
+  imageUrl: SafeImageUrlSchema.optional().nullable(),
+  images: z.array(SafeImageUrlSchema).max(10).optional(),
   price: z.number().nonnegative(),
   compareAtPrice: z.number().nonnegative().optional().nullable(),
   categoryId: z.string().trim().min(1).optional().nullable(),
