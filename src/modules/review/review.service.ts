@@ -38,6 +38,28 @@ export const listProductReviews = async (idOrSlug: string) => {
   };
 };
 
+export const hasPurchasedProduct = async (userId: string, productId: string) => {
+  const order = await prisma.order.findFirst({
+    where: {
+      userId,
+      status: { not: "CANCELLED" },
+      orderItems: { some: { productId } },
+    },
+    select: { id: true },
+  });
+  return Boolean(order);
+};
+
+export const checkReviewEligibility = async (
+  idOrSlug: string,
+  userId: string,
+) => {
+  const productId = await resolveProductId(idOrSlug);
+  if (!productId) return null;
+  const canReview = await hasPurchasedProduct(userId, productId);
+  return { canReview };
+};
+
 export const upsertProductReview = async (
   idOrSlug: string,
   user: AuthenticatedUser,
@@ -46,14 +68,10 @@ export const upsertProductReview = async (
   const productId = await resolveProductId(idOrSlug);
   if (!productId) return { status: "not_found" as const };
 
-  const purchased = await prisma.order.findFirst({
-    where: {
-      userId: user.id,
-      status: { not: "CANCELLED" },
-      orderItems: { some: { productId } },
-    },
-    select: { id: true },
-  });
+  const purchased = await hasPurchasedProduct(user.id, productId);
+  if (!purchased) {
+    return { status: "not_purchased" as const };
+  }
 
   const review = await prisma.review.upsert({
     where: {
@@ -64,7 +82,7 @@ export const upsertProductReview = async (
       title: input.title ?? null,
       comment: input.comment ?? null,
       userName: user.name,
-      verifiedPurchase: Boolean(purchased),
+      verifiedPurchase: true,
     },
     create: {
       productId,
@@ -73,7 +91,7 @@ export const upsertProductReview = async (
       rating: input.rating,
       title: input.title ?? null,
       comment: input.comment ?? null,
-      verifiedPurchase: Boolean(purchased),
+      verifiedPurchase: true,
     },
   });
 
