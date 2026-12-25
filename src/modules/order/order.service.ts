@@ -139,6 +139,7 @@ export const checkoutCart = async (
 
   let discount = 0;
   let appliedCouponCode: string | null = null;
+  let appliedCouponLimit: number | null = null;
   if (shipping?.couponCode) {
     const evalResult = await evaluateCoupon(shipping.couponCode, subtotal);
     if (!evalResult.valid) {
@@ -146,6 +147,7 @@ export const checkoutCart = async (
     }
     discount = evalResult.discount;
     appliedCouponCode = evalResult.coupon.code;
+    appliedCouponLimit = evalResult.coupon.usageLimit;
   }
 
   const discountedSubtotal = Math.max(0, subtotal - discount);
@@ -155,45 +157,54 @@ export const checkoutCart = async (
   const grandTotal = Number((discountedSubtotal + shippingFee + tax).toFixed(2));
 
   try {
-    const order = await prisma.order.create({
-      data: {
-        cartSessionId,
-        userId: user.id,
-        userName: user.name,
-        userEmail: user.email,
-        ...(shipping?.shippingName
-          ? { shippingName: shipping.shippingName }
-          : {}),
-        ...(shipping?.shippingPhone
-          ? { shippingPhone: shipping.shippingPhone }
-          : {}),
-        ...(shipping?.shippingAddress
-          ? { shippingAddress: shipping.shippingAddress }
-          : {}),
-        ...(shipping?.paymentMethod
-          ? { paymentMethod: shipping.paymentMethod }
-          : {}),
-        subtotal,
-        discount,
-        shippingFee,
-        tax,
-        grandTotal,
-        ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
-        orderItems: {
-          create: productDetails.map((item) => ({ ...item })),
-        },
-      },
-      include: { orderItems: true },
-    });
-
-    if (appliedCouponCode) {
-      await prisma.coupon
-        .update({
-          where: { code: appliedCouponCode },
+    const order = await prisma.$transaction(async (tx) => {
+      if (appliedCouponCode) {
+        const updated = await tx.coupon.updateMany({
+          where: {
+            code: appliedCouponCode,
+            active: true,
+            ...(appliedCouponLimit !== null
+              ? { usedCount: { lt: appliedCouponLimit } }
+              : {}),
+          },
           data: { usedCount: { increment: 1 } },
-        })
-        .catch(() => undefined);
-    }
+        });
+        if (updated.count === 0) {
+          throw new Error("COUPON_EXHAUSTED");
+        }
+      }
+
+      return tx.order.create({
+        data: {
+          cartSessionId,
+          userId: user.id,
+          userName: user.name,
+          userEmail: user.email,
+          ...(shipping?.shippingName
+            ? { shippingName: shipping.shippingName }
+            : {}),
+          ...(shipping?.shippingPhone
+            ? { shippingPhone: shipping.shippingPhone }
+            : {}),
+          ...(shipping?.shippingAddress
+            ? { shippingAddress: shipping.shippingAddress }
+            : {}),
+          ...(shipping?.paymentMethod
+            ? { paymentMethod: shipping.paymentMethod }
+            : {}),
+          subtotal,
+          discount,
+          shippingFee,
+          tax,
+          grandTotal,
+          ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
+          orderItems: {
+            create: productDetails.map((item) => ({ ...item })),
+          },
+        },
+        include: { orderItems: true },
+      });
+    });
 
     await runCheckoutSideEffects({
       orderId: order.id,
@@ -204,6 +215,12 @@ export const checkoutCart = async (
 
     return { status: "created", order };
   } catch (error) {
+    if (error instanceof Error && error.message === "COUPON_EXHAUSTED") {
+      return {
+        status: "invalid_coupon",
+        message: "Coupon is no longer available or usage limit has been reached",
+      };
+    }
     if (typeof error === "object" && error && "code" in error) {
       const code = (error as { code?: string }).code;
       if (code === "P2002") {
