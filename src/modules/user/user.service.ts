@@ -18,8 +18,19 @@ export const createUserRecord = async (input: UserCreateInput) => {
   }
 
   try {
-    const user = await prisma.userProfile.create({
-      data: input,
+    const user = await prisma.$transaction(async (tx) => {
+      const created = await tx.userProfile.create({
+        data: input,
+      });
+
+      if (input.name.trim()) {
+        await tx.user.updateMany({
+          where: { id: input.authUserId },
+          data: { name: input.name },
+        });
+      }
+
+      return created;
     });
 
     return {
@@ -86,9 +97,20 @@ export const updateUserRecord = async (
   }
 
   try {
-    const updatedUser = await prisma.userProfile.update({
-      where: { id },
-      data: input,
+    const updatedUser = await prisma.$transaction(async (tx) => {
+      const updated = await tx.userProfile.update({
+        where: { id },
+        data: input,
+      });
+
+      if (typeof input.name === "string" && input.name.trim()) {
+        await tx.user.updateMany({
+          where: { id: user.authUserId },
+          data: { name: input.name },
+        });
+      }
+
+      return updated;
     });
 
     return {
