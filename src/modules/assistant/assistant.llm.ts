@@ -334,7 +334,7 @@ export const transcribeAudioWithGemini = async ({
           role: "user",
           parts: [
             {
-              text: `Transcribe ONLY the exact human words clearly spoken in this audio (language hint: ${language}; English, Bengali, or Banglish). If there is no clear human speech (only silence, static, hum, breathing, or background noise), return ONLY: [SILENCE]. Never guess, complete, or invent words.`,
+              text: `Transcribe the spoken words in this audio accurately (language hint: ${language}; English, Bengali, or Banglish). Output ONLY the transcribed text with no quotes or extra words. If the audio has no spoken words at all, output an empty string.`,
             },
             {
               inlineData: {
@@ -377,7 +377,7 @@ export const transcribeAudioWithGemini = async ({
       .join(" ")
       .trim() || "";
 
-  if (!raw || /^\[.*\]$/.test(raw) || /\[silence\]/i.test(raw)) {
+  if (!raw || /^\[.*\]$/.test(raw)) {
     return "";
   }
   return raw;
