@@ -334,7 +334,7 @@ export const transcribeAudioWithGemini = async ({
           role: "user",
           parts: [
             {
-              text: `Transcribe this spoken e-commerce shopping request accurately (primary language hint: ${language}; English, Bengali, or Banglish are all possible). Return ONLY the plain transcript text with no quotes or commentary. If silent or unintelligible, return an empty string.`,
+              text: `Transcribe ONLY the exact human words clearly spoken in this audio (language hint: ${language}; English, Bengali, or Banglish). If there is no clear human speech (only silence, static, hum, breathing, or background noise), return ONLY: [SILENCE]. Never guess, complete, or invent words.`,
             },
             {
               inlineData: {
@@ -371,10 +371,14 @@ export const transcribeAudioWithGemini = async ({
     }>;
   };
 
-  return (
+  const raw =
     data.candidates?.[0]?.content?.parts
       ?.map((p) => p.text || "")
       .join(" ")
-      .trim() || ""
-  );
+      .trim() || "";
+
+  if (!raw || /^\[.*\]$/.test(raw) || /\[silence\]/i.test(raw)) {
+    return "";
+  }
+  return raw;
 };
