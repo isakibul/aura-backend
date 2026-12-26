@@ -179,8 +179,9 @@ export const runLocalAssistant = async (
   const minPrice = extractMinPrice(lower);
 
   const query = raw
+    .replace(/[?!.,'’"]/g, " ")
     .replace(
-      /\b(show|me|find|search|looking|for|some|any|all|products|items|gear|whats|what's|what|is|on|sale|deals|deal|discount|offer|offers|under|below|less|than|over|above|more|dollars|usd|in|stock|available|please|dekhao|kothay|\$?\d+)\b/gi,
+      /\b(show|me|find|search|looking|for|some|any|all|products|items|gear|whats|what|is|s|on|sale|deals|deal|discount|offer|offers|under|below|less|than|over|above|more|dollars|usd|in|stock|available|please|dekhao|kothay|\$?\d+)\b/gi,
       " ",
     )
     .replace(/\s+/g, " ")

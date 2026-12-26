@@ -144,7 +144,7 @@ export const searchProductsTool = async (
 ) => {
   const { products } = await listProducts({
     page: 1,
-    limit: Math.min(args.limit || 6, 12),
+    limit: args.dealsOnly ? 50 : Math.min(args.limit || 6, 12),
     status: "PUBLISHED",
     search: args.query?.trim() || undefined,
     category: args.category?.trim() || undefined,
@@ -156,9 +156,9 @@ export const searchProductsTool = async (
 
   let cards = products.map((p) => toProductCard(serializeProduct(p)));
   if (args.dealsOnly) {
-    cards = cards.filter(
-      (p) => p.compareAtPrice !== null && p.compareAtPrice > p.price,
-    );
+    cards = cards
+      .filter((p) => p.compareAtPrice !== null && p.compareAtPrice > p.price)
+      .slice(0, Math.min(args.limit || 6, 12));
   }
 
   // If strict search returned empty, do a friendly token match against full catalog

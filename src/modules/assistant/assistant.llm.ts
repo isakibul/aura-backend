@@ -209,6 +209,8 @@ export const runGeminiAssistant = async (
     }
 
     if (!response.ok) {
+      const errText = await response.text().catch(() => "");
+      console.error(`[assistant] Gemini chat HTTP ${response.status}:`, errText.slice(0, 300));
       throw new GeminiFallbackError(`Gemini HTTP ${response.status}`);
     }
 
@@ -309,7 +311,16 @@ export const transcribeAudioWithGemini = async ({
   });
 
   if (!response.ok) {
-    throw new Error(`Audio transcription failed (Gemini HTTP ${response.status})`);
+    const errText = await response.text().catch(() => "");
+    console.error(`[assistant] Gemini transcribe HTTP ${response.status}:`, errText.slice(0, 300));
+    let detail = `Gemini HTTP ${response.status}`;
+    try {
+      const parsedErr = JSON.parse(errText) as { error?: { message?: string } };
+      if (parsedErr.error?.message) detail = parsedErr.error.message;
+    } catch {
+      // ignore
+    }
+    throw new Error(`Audio transcription failed: ${detail}`);
   }
 
   const data = (await response.json()) as {

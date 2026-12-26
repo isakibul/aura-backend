@@ -46,7 +46,7 @@ export const transcribeAssistantAudio = async (
     return res.status(200).json({ transcript });
   } catch (error) {
     const msg = error instanceof Error ? error.message : "Transcription failed";
-    if (msg.includes("GEMINI_API_KEY")) {
+    if (msg.includes("GEMINI_API_KEY") || msg.includes("Audio transcription failed")) {
       return res.status(400).json({ message: msg });
     }
     next(error);
