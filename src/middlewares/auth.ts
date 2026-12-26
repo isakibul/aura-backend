@@ -73,8 +73,22 @@ export const requireAdmin = (
   if (!req.user) {
     return res.status(401).json({ message: "Unauthorized" });
   }
-  if (req.user.role !== "ADMIN") {
+  if (req.user.role !== "ADMIN" && req.user.role !== "SUPERADMIN") {
     return res.status(403).json({ message: "Forbidden" });
+  }
+  return next();
+};
+
+export const requireSuperAdmin = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  if (!req.user) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  if (req.user.role !== "SUPERADMIN") {
+    return res.status(403).json({ message: "Superadmin access required" });
   }
   return next();
 };

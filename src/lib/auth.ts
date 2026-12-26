@@ -39,5 +39,8 @@ export const getAuthenticatedUser = (
   return { id, email, name, role };
 };
 
+export const isSuperAdmin = (user: AuthenticatedUser | null) =>
+  user?.role === "SUPERADMIN";
+
 export const isAdmin = (user: AuthenticatedUser | null) =>
-  user?.role === "ADMIN";
+  user?.role === "ADMIN" || user?.role === "SUPERADMIN";

@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import type { NextFunction, Request, Response } from "express";
 import { recordAuditLog } from "@/lib/audit";
-import { getAuthenticatedUser, isAdmin } from "@/lib/auth";
+import { getAuthenticatedUser, isAdmin, isSuperAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
   AdminUserCreateSchema,
@@ -99,6 +99,12 @@ export const createAuthUser = async (
     }
 
     const { name, email, password, role, status, verified } = parsedBody.data;
+    if (role !== "USER" && !isSuperAdmin(authUser)) {
+      return res.status(403).json({
+        message: "Only a Superadmin can create Admin or Superadmin accounts",
+      });
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     try {
@@ -177,7 +183,7 @@ export const updateAuthUser = async (
 
     if (
       targetId === authUser.id &&
-      (role === "USER" || (status && status !== "ACTIVE"))
+      ((role && role !== authUser.role) || (status && status !== "ACTIVE"))
     ) {
       return res
         .status(400)
@@ -186,10 +192,38 @@ export const updateAuthUser = async (
 
     const existing = await prisma.user.findUnique({
       where: { id: targetId },
-      select: { id: true },
+      select: { id: true, role: true, status: true },
     });
     if (!existing) {
       return res.status(404).json({ message: "User not found" });
+    }
+
+    const superAdmin = isSuperAdmin(authUser);
+
+    if (targetId !== authUser.id && existing.role !== "USER" && !superAdmin) {
+      return res.status(403).json({
+        message: "Only a Superadmin can modify Admin or Superadmin accounts",
+      });
+    }
+
+    if (role !== undefined && role !== existing.role && !superAdmin) {
+      return res.status(403).json({
+        message: "Only a Superadmin can change account roles",
+      });
+    }
+
+    if (
+      existing.role === "SUPERADMIN" &&
+      ((role && role !== "SUPERADMIN") || (status && status !== "ACTIVE"))
+    ) {
+      const activeSuperAdmins = await prisma.user.count({
+        where: { role: "SUPERADMIN", status: "ACTIVE" },
+      });
+      if (activeSuperAdmins <= 1) {
+        return res.status(400).json({
+          message: "Cannot demote or deactivate the last active Superadmin",
+        });
+      }
     }
 
     const hashedPassword = password ? await bcrypt.hash(password, 10) : undefined;
@@ -290,6 +324,23 @@ export const deleteAuthUser = async (
     });
     if (!existing) {
       return res.status(404).json({ message: "User not found" });
+    }
+
+    if (existing.role !== "USER" && !isSuperAdmin(authUser)) {
+      return res.status(403).json({
+        message: "Only a Superadmin can delete Admin or Superadmin accounts",
+      });
+    }
+
+    if (existing.role === "SUPERADMIN") {
+      const superAdminCount = await prisma.user.count({
+        where: { role: "SUPERADMIN" },
+      });
+      if (superAdminCount <= 1) {
+        return res.status(400).json({
+          message: "Cannot delete the last Superadmin account",
+        });
+      }
     }
 
     await prisma.user.delete({ where: { id: targetId } });

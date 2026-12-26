@@ -95,15 +95,15 @@ export const seedAdminUser = async (options: SeedAdminOptions = {}) => {
 
   if (existing) {
     if (
-      existing.role !== "ADMIN" ||
+      existing.role !== "SUPERADMIN" ||
       !existing.verified ||
       existing.status !== "ACTIVE"
     ) {
       await prisma.user.update({
         where: { id: existing.id },
-        data: { role: "ADMIN", verified: true, status: "ACTIVE" },
+        data: { role: "SUPERADMIN", verified: true, status: "ACTIVE" },
       });
-      logger?.info("admin_promoted", { email });
+      logger?.info("superadmin_promoted", { email });
       return { status: "promoted" as const, userId: existing.id };
     }
 
@@ -116,7 +116,7 @@ export const seedAdminUser = async (options: SeedAdminOptions = {}) => {
       name,
       email,
       password: hashedPassword,
-      role: "ADMIN",
+      role: "SUPERADMIN",
       verified: true,
       status: "ACTIVE",
     },
