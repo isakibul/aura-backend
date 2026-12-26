@@ -2,6 +2,7 @@ import type { LoginAttempt } from "@prisma/client";
 import bcrypt from "bcrypt";
 import type { NextFunction, Request, Response } from "express";
 import { prisma } from "@/lib/prisma";
+import { redis } from "@/lib/redis";
 import { RefreshTokenSchema, UserLoginSchema } from "../auth.schema";
 import {
   createTokenPair,
@@ -88,6 +89,16 @@ export const refreshToken = async (
     const tokenHash = hashRefreshToken(parsedBody.data.refreshToken);
     const now = new Date();
 
+    const graceKey = `auth:refresh-grace:${tokenHash}`;
+    try {
+      const cached = await redis.get(graceKey);
+      if (cached) {
+        return res.status(200).json(JSON.parse(cached));
+      }
+    } catch {
+      // Ignore Redis read failures and proceed with DB rotation
+    }
+
     const tokens = await prisma.$transaction(async (tx) => {
       const storedToken = await tx.refreshToken.findUnique({
         where: { tokenHash },
@@ -135,6 +146,10 @@ export const refreshToken = async (
       return res.status(401).json({ message: "Invalid refresh token" });
     }
 
+    // Short 30s grace window so concurrent Next.js proxy + RSC + /api/auth/session
+    // requests sharing the same cookie don't trigger a false-positive 401 sign-out.
+    await redis.setex(graceKey, 30, JSON.stringify(tokens)).catch(() => {});
+
     return res.status(200).json(tokens);
   } catch (error) {
     next(error);
@@ -153,6 +168,9 @@ export const logout = async (
     }
 
     await revokeRefreshToken(parsedBody.data.refreshToken);
+    await redis
+      .del(`auth:refresh-grace:${hashRefreshToken(parsedBody.data.refreshToken)}`)
+      .catch(() => {});
     return res.status(200).json({ message: "Logged out successfully" });
   } catch (error) {
     next(error);
