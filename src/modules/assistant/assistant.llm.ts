@@ -371,10 +371,16 @@ export const transcribeAudioWithGemini = async ({
     }>;
   };
 
-  return (
+  const raw =
     data.candidates?.[0]?.content?.parts
       ?.map((p) => p.text || "")
       .join(" ")
-      .trim() || ""
+      .trim() || "";
+
+  console.log(
+    `[assistant] transcribe (${cleanMime}, ${Math.round(cleanBase64.length / 1024)}KB):`,
+    JSON.stringify(raw),
   );
+
+  return raw;
 };
