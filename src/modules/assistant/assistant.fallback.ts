@@ -84,7 +84,7 @@ export const runLocalAssistant = async (
   }
 
   // 3. Checkout / Purchase intent
-  if (/\b(checkout|check out|place order|buy now|purchase|order now|buy these|order koro|kino)\b/i.test(lower)) {
+  if (/\b(checkout|check out|place order|buy now|purchase|order now|order it|order this|order them|order for me|buy it|buy these|order koro|kino)\b/i.test(lower)) {
     const couponCode = extractCouponCode(raw);
     const res = await prepareCheckoutTool(ctx, { couponCode });
     if (res.requiresAuth) {
