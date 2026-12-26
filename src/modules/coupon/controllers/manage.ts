@@ -80,6 +80,8 @@ export const updateCoupon = async (
 
     const result = await updateCouponRecord(req.params.id, parsed.data);
     if (result.status === "not_found") return res.status(404).json({ message: "Coupon not found" });
+    if (result.status === "invalid") return res.status(400).json({ message: result.message });
+    if (result.status === "conflict") return res.status(409).json({ message: result.message });
 
     recordAuditLog({
       actor: user,

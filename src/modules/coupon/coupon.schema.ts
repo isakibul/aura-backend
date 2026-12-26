@@ -1,7 +1,7 @@
 import { CouponType } from "@prisma/client";
 import { z } from "zod";
 
-export const CouponCreateSchema = z.object({
+const CouponBaseSchema = z.object({
   code: z.string().trim().min(3).max(40).toUpperCase(),
   description: z.string().trim().max(300).optional().nullable(),
   discountType: z.nativeEnum(CouponType).default(CouponType.PERCENTAGE),
@@ -13,7 +13,25 @@ export const CouponCreateSchema = z.object({
   expiresAt: z.string().datetime().optional().nullable(),
 });
 
-export const CouponUpdateSchema = CouponCreateSchema.omit({ code: true }).partial();
+export const CouponCreateSchema = CouponBaseSchema.refine(
+  (data) =>
+    data.discountType !== CouponType.PERCENTAGE || data.discountValue <= 100,
+  {
+    message: "Percentage discount cannot exceed 100%",
+    path: ["discountValue"],
+  },
+);
+
+export const CouponUpdateSchema = CouponBaseSchema.partial().refine(
+  (data) =>
+    data.discountType !== CouponType.PERCENTAGE ||
+    data.discountValue === undefined ||
+    data.discountValue <= 100,
+  {
+    message: "Percentage discount cannot exceed 100%",
+    path: ["discountValue"],
+  },
+);
 
 export const CouponValidateSchema = z.object({
   code: z.string().trim().min(1).max(40).toUpperCase(),

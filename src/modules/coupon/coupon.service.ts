@@ -82,22 +82,39 @@ export const updateCouponRecord = async (id: string, input: CouponUpdateInput) =
   const existing = await prisma.coupon.findUnique({ where: { id } });
   if (!existing) return { status: "not_found" as const };
 
-  const coupon = await prisma.coupon.update({
-    where: { id },
-    data: {
-      ...(input.description !== undefined ? { description: input.description } : {}),
-      ...(input.discountType !== undefined ? { discountType: input.discountType } : {}),
-      ...(input.discountValue !== undefined ? { discountValue: input.discountValue } : {}),
-      ...(input.minOrderAmount !== undefined ? { minOrderAmount: input.minOrderAmount } : {}),
-      ...(input.maxDiscount !== undefined ? { maxDiscount: input.maxDiscount } : {}),
-      ...(input.usageLimit !== undefined ? { usageLimit: input.usageLimit } : {}),
-      ...(input.active !== undefined ? { active: input.active } : {}),
-      ...(input.expiresAt !== undefined
-        ? { expiresAt: input.expiresAt ? new Date(input.expiresAt) : null }
-        : {}),
-    },
-  });
-  return { status: "updated" as const, coupon: serializeCoupon(coupon) };
+  const effectiveType = input.discountType ?? existing.discountType;
+  const effectiveValue = input.discountValue ?? Number(existing.discountValue);
+  if (effectiveType === "PERCENTAGE" && effectiveValue > 100) {
+    return {
+      status: "invalid" as const,
+      message: "Percentage discount cannot exceed 100%",
+    };
+  }
+
+  try {
+    const coupon = await prisma.coupon.update({
+      where: { id },
+      data: {
+        ...(input.code !== undefined ? { code: input.code } : {}),
+        ...(input.description !== undefined ? { description: input.description } : {}),
+        ...(input.discountType !== undefined ? { discountType: input.discountType } : {}),
+        ...(input.discountValue !== undefined ? { discountValue: input.discountValue } : {}),
+        ...(input.minOrderAmount !== undefined ? { minOrderAmount: input.minOrderAmount } : {}),
+        ...(input.maxDiscount !== undefined ? { maxDiscount: input.maxDiscount } : {}),
+        ...(input.usageLimit !== undefined ? { usageLimit: input.usageLimit } : {}),
+        ...(input.active !== undefined ? { active: input.active } : {}),
+        ...(input.expiresAt !== undefined
+          ? { expiresAt: input.expiresAt ? new Date(input.expiresAt) : null }
+          : {}),
+      },
+    });
+    return { status: "updated" as const, coupon: serializeCoupon(coupon) };
+  } catch (error) {
+    if (typeof error === "object" && error && "code" in error && (error as { code?: string }).code === "P2002") {
+      return { status: "conflict" as const, message: "Coupon code already exists" };
+    }
+    throw error;
+  }
 };
 
 export const deleteCouponRecord = async (id: string) => {
