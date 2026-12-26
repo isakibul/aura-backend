@@ -42,3 +42,7 @@ export const MINIO_PUBLIC_URL = process.env.MINIO_PUBLIC_URL || MINIO_ENDPOINT;
 export const MINIO_ACCESS_KEY = process.env.MINIO_ACCESS_KEY || "minioadmin";
 export const MINIO_SECRET_KEY = process.env.MINIO_SECRET_KEY || "minioadmin";
 export const MINIO_BUCKET = process.env.MINIO_BUCKET || "product-images";
+
+// AI Shopping Assistant (optional free Gemini API key; falls back to local engine if unset)
+export const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
