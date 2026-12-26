@@ -31,6 +31,7 @@ export const AssistantChatSchema = z.object({
   message: z.string().trim().min(1).max(1000),
   history: z.array(AssistantHistoryMessageSchema).max(20).optional().default([]),
   cartSessionId: z.string().trim().optional().nullable(),
+  currentPath: z.string().trim().max(300).optional().nullable(),
   language: z.enum(["en-US", "bn-BD"]).optional().default("en-US"),
   pendingCheckout: PendingCheckoutSchema.optional().nullable(),
   confirmOrder: z.boolean().optional().default(false),

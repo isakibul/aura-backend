@@ -42,12 +42,14 @@ export type AssistantOrderSummary = {
 export type ToolExecutionContext = {
   user: AuthenticatedUser | null;
   cartSessionId: string | null;
+  currentPath: string | null;
   pendingCheckout: PendingCheckout | null;
   products: AssistantProductCard[];
   checkoutPreview: PendingCheckout | null;
   orderCreated: AssistantOrderSummary | null;
   cartUpdated: boolean;
   navigateTo: string | null;
+  uiAction: "OPEN_BAG" | "CLOSE_BAG" | null;
   requiresAuth: boolean;
 };
 
@@ -187,6 +189,17 @@ export const searchProductsTool = async (
 
   ctx.products = cards;
 
+  // Navigate the live storefront catalog to match the user's voice search/filters
+  const params = new URLSearchParams();
+  if (args.query?.trim()) params.set("search", args.query.trim());
+  if (args.category?.trim()) params.set("category", args.category.trim());
+  if (args.minPrice !== undefined) params.set("minPrice", String(args.minPrice));
+  if (args.maxPrice !== undefined) params.set("maxPrice", String(args.maxPrice));
+  if (args.dealsOnly) params.set("deals", "1");
+  if (args.inStock) params.set("inStock", "1");
+  const qs = params.toString();
+  ctx.navigateTo = qs ? `/?${qs}#catalog` : "/#catalog";
+
   return {
     count: cards.length,
     products: cards.map((p) => ({
@@ -241,11 +254,86 @@ export const getCartTool = async (ctx: ToolExecutionContext) => {
   return { items, subtotal, itemCount };
 };
 
+export const openProductTool = async (
+  ctx: ToolExecutionContext,
+  args: { productId?: string; productName?: string },
+) => {
+  const lookup = args.productId || args.productName || "";
+  const product = await findBestMatchingProduct(lookup);
+  if (!product) {
+    return {
+      ok: false,
+      message: `Could not find a product matching "${lookup}".`,
+    };
+  }
+  ctx.products = [product];
+  ctx.navigateTo = `/products/${product.slug || product.id}`;
+  return {
+    ok: true,
+    product: {
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      stock: product.stock,
+      url: ctx.navigateTo,
+    },
+  };
+};
+
+export const navigatePageTool = (
+  ctx: ToolExecutionContext,
+  args: { page: string },
+) => {
+  const target = args.page.trim().toLowerCase();
+  switch (target) {
+    case "home":
+    case "shop":
+    case "catalog":
+      ctx.navigateTo = "/";
+      return { ok: true, destination: "/" };
+    case "deals":
+    case "sale":
+      ctx.navigateTo = "/?deals=1#catalog";
+      return { ok: true, destination: "/?deals=1#catalog" };
+    case "bag":
+      ctx.uiAction = "OPEN_BAG";
+      return { ok: true, destination: "bag-drawer" };
+    case "cart":
+      ctx.navigateTo = "/cart";
+      return { ok: true, destination: "/cart" };
+    case "checkout":
+      ctx.navigateTo = "/checkout";
+      return { ok: true, destination: "/checkout" };
+    case "orders":
+      ctx.navigateTo = "/orders";
+      return { ok: true, destination: "/orders" };
+    case "wishlist":
+    case "saved":
+      ctx.navigateTo = "/wishlist";
+      return { ok: true, destination: "/wishlist" };
+    case "profile":
+    case "account":
+    case "settings":
+      ctx.navigateTo = "/profile";
+      return { ok: true, destination: "/profile" };
+    default:
+      return { ok: false, message: `Unknown page: ${args.page}` };
+  }
+};
+
 export const addToCartTool = async (
   ctx: ToolExecutionContext,
   args: { productId?: string; productName?: string; quantity?: number },
 ) => {
-  const lookup = args.productId || args.productName || "";
+  let lookup = args.productId || args.productName || "";
+  if (
+    (!lookup || /^(this|it|this one|this product)$/i.test(lookup.trim())) &&
+    ctx.currentPath?.startsWith("/products/")
+  ) {
+    lookup = decodeURIComponent(
+      ctx.currentPath.replace("/products/", "").split(/[?#]/)[0],
+    );
+  }
   const product = await findBestMatchingProduct(lookup);
   if (!product) {
     return {
@@ -513,6 +601,7 @@ export const confirmAndPlaceOrderTool = async (ctx: ToolExecutionContext) => {
   ctx.cartUpdated = true;
   ctx.cartSessionId = null;
   ctx.checkoutPreview = null;
+  ctx.navigateTo = `/orders/${result.order.id}?confirmed=1`;
   ctx.orderCreated = {
     id: result.order.id,
     grandTotal: Number(result.order.grandTotal),

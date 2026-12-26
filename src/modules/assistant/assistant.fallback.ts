@@ -3,6 +3,8 @@ import {
   addToCartTool,
   confirmAndPlaceOrderTool,
   getCartTool,
+  navigatePageTool,
+  openProductTool,
   prepareCheckoutTool,
   removeFromCartTool,
   searchProductsTool,
@@ -155,21 +157,42 @@ export const runLocalAssistant = async (
   // 7. View cart / bag
   if (/\b(cart|bag)\b/i.test(lower) && /\b(show|view|open|what|check|my)\b/i.test(lower)) {
     const cart = await getCartTool(ctx);
+    ctx.uiAction = "OPEN_BAG";
     if (cart.items.length === 0) {
-      return "Your shopping bag is currently empty. Ask me to show our best deals or workspace gear!";
+      return "Opening your bag — it's currently empty. Tell me what workspace gear you'd like to see!";
     }
     const list = cart.items.map((i) => `${i.quantity} ${i.name}`).join(", ");
-    return `You have ${cart.itemCount} item${cart.itemCount === 1 ? "" : "s"} in your bag: ${list}. Subtotal is $${cart.subtotal.toFixed(2)}. Say "checkout" whenever you're ready to order.`;
+    return `Opening your bag! You have ${cart.itemCount} item${cart.itemCount === 1 ? "" : "s"}: ${list}. Subtotal is $${cart.subtotal.toFixed(2)}.`;
   }
 
   // 8. Navigation shortcuts
-  if (/\b(my orders|order history|track order)\b/i.test(lower)) {
-    ctx.navigateTo = "/orders";
-    return "Opening your orders page now.";
+  if (/\b(my orders|order history|track order|orders page)\b/i.test(lower)) {
+    navigatePageTool(ctx, { page: "orders" });
+    return "Opening your orders page.";
   }
   if (/\b(wishlist|saved items)\b/i.test(lower)) {
-    ctx.navigateTo = "/wishlist";
+    navigatePageTool(ctx, { page: "wishlist" });
     return "Opening your saved items.";
+  }
+  if (/\b(profile|account settings|my account)\b/i.test(lower)) {
+    navigatePageTool(ctx, { page: "profile" });
+    return "Opening your account settings.";
+  }
+  if (/\b(go home|home page|main page)\b/i.test(lower)) {
+    navigatePageTool(ctx, { page: "home" });
+    return "Taking you back to the home page.";
+  }
+  if (/^(open|view|details of|show me the)\s+/i.test(lower)) {
+    const target = raw
+      .replace(/^(open|view|details of|show me the)\s+/i, "")
+      .replace(/[?!.]/g, "")
+      .trim();
+    if (target && !/\b(deals|sale|all|products|under|below)\b/i.test(target)) {
+      const opened = await openProductTool(ctx, { productName: target });
+      if (opened.ok && opened.product) {
+        return `Opening ${opened.product.name} ($${opened.product.price.toFixed(2)}).`;
+      }
+    }
   }
 
   // 9. Deals / Sale or Product Search

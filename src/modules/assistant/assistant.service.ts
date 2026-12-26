@@ -21,12 +21,14 @@ export const handleAssistantChat = async (
   const ctx: ToolExecutionContext = {
     user,
     cartSessionId: input.cartSessionId || null,
+    currentPath: input.currentPath || null,
     pendingCheckout: input.pendingCheckout ?? null,
     products: [],
     checkoutPreview: null,
     orderCreated: null,
     cartUpdated: false,
     navigateTo: null,
+    uiAction: null,
     requiresAuth: false,
   };
 
@@ -47,6 +49,7 @@ export const handleAssistantChat = async (
       checkoutPreview: ctx.checkoutPreview,
       orderCreated: ctx.orderCreated,
       navigateTo: ctx.navigateTo,
+      uiAction: ctx.uiAction,
       requiresAuth: ctx.requiresAuth,
       mode: "local" as const,
     };
@@ -80,6 +83,7 @@ export const handleAssistantChat = async (
     checkoutPreview: ctx.checkoutPreview,
     orderCreated: ctx.orderCreated,
     navigateTo: ctx.navigateTo,
+    uiAction: ctx.uiAction,
     requiresAuth: ctx.requiresAuth,
     mode,
   };

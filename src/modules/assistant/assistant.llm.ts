@@ -4,6 +4,8 @@ import {
   addToCartTool,
   confirmAndPlaceOrderTool,
   getCartTool,
+  navigatePageTool,
+  openProductTool,
   prepareCheckoutTool,
   removeFromCartTool,
   searchProductsTool,
@@ -43,6 +45,33 @@ const TOOL_DECLARATIONS = [
         dealsOnly: { type: "BOOLEAN", description: "Set true to show only discounted/sale items" },
         inStock: { type: "BOOLEAN", description: "Set true to show only in-stock items" },
       },
+    },
+  },
+  {
+    name: "open_product",
+    description:
+      "Navigate the storefront directly to a specific product's detail page when the user wants to view, open, or inspect a product.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        productId: { type: "STRING", description: "Exact product ID if known" },
+        productName: { type: "STRING", description: "Product name to open" },
+      },
+    },
+  },
+  {
+    name: "navigate_page",
+    description:
+      "Navigate the storefront to a specific page or open the shopping bag drawer. Use when the user asks to go to home, deals, bag, cart, checkout, orders, wishlist, or profile.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        page: {
+          type: "STRING",
+          description: "One of: home, deals, bag, cart, checkout, orders, wishlist, profile",
+        },
+      },
+      required: ["page"],
     },
   },
   {
@@ -120,6 +149,15 @@ const executeTool = async (
         dealsOnly: typeof safeArgs.dealsOnly === "boolean" ? safeArgs.dealsOnly : undefined,
         inStock: typeof safeArgs.inStock === "boolean" ? safeArgs.inStock : undefined,
       });
+    case "open_product":
+      return await openProductTool(ctx, {
+        productId: typeof safeArgs.productId === "string" ? safeArgs.productId : undefined,
+        productName: typeof safeArgs.productName === "string" ? safeArgs.productName : undefined,
+      });
+    case "navigate_page":
+      return navigatePageTool(ctx, {
+        page: typeof safeArgs.page === "string" ? safeArgs.page : "home",
+      });
     case "get_cart":
       return await getCartTool(ctx);
     case "add_to_cart":
@@ -171,6 +209,10 @@ export const runGeminiAssistant = async (
     ctx.user
       ? `The user is signed in as ${ctx.user.name}.`
       : "The user is browsing as a guest (can search & add to bag, must sign in to checkout).",
+    ctx.currentPath
+      ? `The user is currently viewing route: ${ctx.currentPath}. If they say "this" or "it" on a /products/<slug> page, it refers to that product.`
+      : "",
+    "Your tools automatically navigate the live storefront page for the user (filtering the catalog, opening product pages, opening the bag, etc.). Keep replies super brief (1-2 sentences) since the user sees the live page update right in front of them.",
     pendingNote,
   ]
     .filter(Boolean)
