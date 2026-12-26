@@ -66,9 +66,41 @@ export const updateCategoryRecord = async (id: string, input: CategoryUpdateInpu
   }
 };
 
-export const deleteCategoryRecord = async (id: string) => {
+export const deleteCategoryRecord = async (
+  id: string,
+  reassignToId?: string | null,
+) => {
   const existing = await prisma.category.findUnique({ where: { id } });
   if (!existing) return { status: "not_found" as const };
+
+  if (reassignToId) {
+    if (reassignToId === id) {
+      return {
+        status: "invalid_reassign" as const,
+        message: "Cannot reassign products to the category being deleted",
+      };
+    }
+
+    const target = await prisma.category.findUnique({
+      where: { id: reassignToId },
+    });
+    if (!target) {
+      return {
+        status: "invalid_reassign" as const,
+        message: "Target category for reassignment not found",
+      };
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.product.updateMany({
+        where: { categoryId: id },
+        data: { categoryId: reassignToId },
+      });
+      await tx.category.delete({ where: { id } });
+    });
+
+    return { status: "deleted" as const, reassignedTo: target.name };
+  }
 
   await prisma.category.delete({ where: { id } });
   return { status: "deleted" as const };

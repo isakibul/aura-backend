@@ -85,17 +85,30 @@ export const deleteCategory = async (
     if (!user) return res.status(401).json({ message: "Unauthorized" });
     if (!isAdmin(user)) return res.status(403).json({ message: "Forbidden" });
 
-    const result = await deleteCategoryRecord(req.params.id);
+    const reassignTo =
+      typeof req.query.reassignTo === "string" && req.query.reassignTo.trim()
+        ? req.query.reassignTo.trim()
+        : undefined;
+
+    const result = await deleteCategoryRecord(req.params.id, reassignTo);
     if (result.status === "not_found") return res.status(404).json({ message: "Category not found" });
+    if (result.status === "invalid_reassign") {
+      return res.status(400).json({ message: result.message });
+    }
 
     recordAuditLog({
       actor: user,
       action: "DELETE_CATEGORY",
       entity: "Category",
       entityId: req.params.id,
+      ...(reassignTo ? { metadata: { reassignTo } } : {}),
     });
 
-    return res.json({ message: "Category deleted" });
+    return res.json({
+      message: result.reassignedTo
+        ? `Category deleted and products moved to ${result.reassignedTo}`
+        : "Category deleted",
+    });
   } catch (err) {
     next(err);
   }
