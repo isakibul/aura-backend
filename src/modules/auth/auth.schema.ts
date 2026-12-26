@@ -51,8 +51,25 @@ export const AdminUserQuerySchema = z.object({
   status: z.enum(["PENDING", "ACTIVE", "INACTIVE", "SUSPENDED"]).optional(),
 });
 
+export const AdminUserCreateSchema = z
+  .object({
+    name: z.string().trim().min(2).max(50),
+    email: z.string().trim().email().toLowerCase(),
+    password: z.string().min(8).max(128),
+    role: z.enum(["USER", "ADMIN"]).optional().default("USER"),
+    status: z
+      .enum(["PENDING", "ACTIVE", "INACTIVE", "SUSPENDED"])
+      .optional()
+      .default("ACTIVE"),
+    verified: z.boolean().optional().default(true),
+  })
+  .strict();
+
 export const AdminUserUpdateSchema = z
   .object({
+    name: z.string().trim().min(2).max(50).optional(),
+    email: z.string().trim().email().toLowerCase().optional(),
+    password: z.string().min(8).max(128).optional(),
     role: z.enum(["USER", "ADMIN"]).optional(),
     status: z.enum(["PENDING", "ACTIVE", "INACTIVE", "SUSPENDED"]).optional(),
     verified: z.boolean().optional(),
@@ -60,6 +77,9 @@ export const AdminUserUpdateSchema = z
   .strict()
   .refine(
     (data) =>
+      data.name !== undefined ||
+      data.email !== undefined ||
+      data.password !== undefined ||
       data.role !== undefined ||
       data.status !== undefined ||
       data.verified !== undefined,

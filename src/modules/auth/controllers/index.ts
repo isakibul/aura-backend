@@ -1,4 +1,9 @@
-export { listUsers, updateAuthUser } from "./admin";
+export {
+  createAuthUser,
+  deleteAuthUser,
+  listUsers,
+  updateAuthUser,
+} from "./admin";
 export {
   changePassword,
   forgotPassword,

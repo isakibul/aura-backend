@@ -1,8 +1,10 @@
 import { Router } from "express";
-import { requireAuth } from "@/middlewares/auth";
+import { requireAdmin, requireAuth } from "@/middlewares/auth";
 import { createRateLimiter } from "@/middlewares/rateLimit";
 import {
   changePassword,
+  createAuthUser,
+  deleteAuthUser,
   forgotPassword,
   listUsers,
   login,
@@ -56,5 +58,7 @@ authRouter.post("/auth/verify-token", verifyAccessToken);
 authRouter.post("/auth/forgot-password", verificationLimiter, forgotPassword);
 authRouter.post("/auth/reset-password", verificationLimiter, resetPassword);
 authRouter.post("/auth/change-password", requireAuth, changePassword);
-authRouter.get("/auth/users", requireAuth, listUsers);
-authRouter.patch("/auth/users/:id", requireAuth, updateAuthUser);
+authRouter.get("/auth/users", requireAuth, requireAdmin, listUsers);
+authRouter.post("/auth/users", requireAuth, requireAdmin, createAuthUser);
+authRouter.patch("/auth/users/:id", requireAuth, requireAdmin, updateAuthUser);
+authRouter.delete("/auth/users/:id", requireAuth, requireAdmin, deleteAuthUser);
