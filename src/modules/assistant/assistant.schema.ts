@@ -48,6 +48,12 @@ export const AssistantTranscribeSchema = z.object({
   language: z.enum(["en-US", "bn-BD"]).optional().default("en-US"),
 });
 
+export const AssistantTtsSchema = z.object({
+  text: z.string().trim().min(1).max(600),
+  language: z.enum(["en-US", "bn-BD"]).optional().default("en-US"),
+});
+
 export type AssistantChatInput = z.infer<typeof AssistantChatSchema>;
 export type PendingCheckout = z.infer<typeof PendingCheckoutSchema>;
 export type AssistantTranscribeInput = z.infer<typeof AssistantTranscribeSchema>;
+export type AssistantTtsInput = z.infer<typeof AssistantTtsSchema>;
