@@ -25,7 +25,7 @@ export const exportOrders = async (
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename="aura-orders-${new Date().toISOString().slice(0, 10)}.csv"`,
+      `attachment; filename="velocity-orders-${new Date().toISOString().slice(0, 10)}.csv"`,
     );
     return res.status(200).send(csv);
   } catch (error) {

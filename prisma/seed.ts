@@ -79,7 +79,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-001",
     slug: "mechanical-keyboard",
     name: "Mechanical Keyboard",
-    brand: "Aura Studio",
+    brand: "Velocity Studio",
     categorySlug: "input-control",
     description:
       "75% CNC-milled anodized aluminum mechanical keyboard with hot-swappable tactile switches, warm backlit legends, coiled braided cable, and a knurled brass rotary knob.",
@@ -94,7 +94,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-002",
     slug: "ergonomic-wireless-mouse",
     name: "Ergonomic Wireless Mouse",
-    brand: "Aura Studio",
+    brand: "Velocity Studio",
     categorySlug: "input-control",
     description:
       "Sculpted low-latency wireless mouse with a 26,000 DPI optical sensor, magnetic scroll wheel, matte soft-touch shell, and 70-hour USB-C rechargeable battery.",
@@ -108,7 +108,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-003",
     slug: "studio-reference-headphones",
     name: "Studio Reference Headphones",
-    brand: "Aura Acoustics",
+    brand: "Velocity Acoustics",
     categorySlug: "audio-video",
     description:
       "Closed-back over-ear headphones engineered with 45mm planar drivers, memory-foam lambskin earcups, active noise cancellation, and balanced analog/USB-C audio.",
@@ -123,7 +123,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-004",
     slug: "thunderbolt-4-dock",
     name: "Thunderbolt 4 Dock",
-    brand: "Aura Hardware",
+    brand: "Velocity Hardware",
     categorySlug: "power-connectivity",
     description:
       "12-in-1 aluminum desktop hub delivering 96W host charging, dual 4K@60Hz display output, 2.5Gb Ethernet, UHS-II SD card reader, and three 40Gbps Thunderbolt ports.",
@@ -137,7 +137,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-005",
     slug: "architectural-desk-lamp",
     name: "Architectural Desk Lamp",
-    brand: "Aura Atelier",
+    brand: "Velocity Atelier",
     categorySlug: "desk-architecture",
     description:
       "Counterbalanced articulated LED task lamp with CRI 97+ glare-free optics, stepless dimming from 2700K to 5000K, and a weighted matte-black aluminum base.",
@@ -152,7 +152,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-006",
     slug: "merino-wool-desk-mat",
     name: "Merino Wool Desk Mat",
-    brand: "Aura Atelier",
+    brand: "Velocity Atelier",
     categorySlug: "desk-architecture",
     description:
       "Full-desk acoustic felt mat crafted from 100% Australian merino wool with stitched edges and a natural cork anti-slip backing. Measures 900 × 400 mm.",
@@ -166,7 +166,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-007",
     slug: "aluminum-laptop-stand",
     name: "Aluminum Laptop Stand",
-    brand: "Aura Atelier",
+    brand: "Velocity Atelier",
     categorySlug: "desk-architecture",
     description:
       "Precision-machined solid aluminum riser elevating laptops to ergonomic eye level. Features open-air thermal ventilation, silicone grip pads, and cable pass-through.",
@@ -180,7 +180,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-008",
     slug: "4k-studio-webcam",
     name: "4K Studio Webcam",
-    brand: "Aura Optics",
+    brand: "Velocity Optics",
     categorySlug: "audio-video",
     description:
       "Compact 4K UHD camera with a large Sony STARVIS sensor, f/1.8 multi-element glass lens, dual beamforming mics, and an integrated magnetic privacy shutter.",
@@ -194,7 +194,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-009",
     slug: "usb-c-condenser-microphone",
     name: "USB-C Condenser Microphone",
-    brand: "Aura Acoustics",
+    brand: "Velocity Acoustics",
     categorySlug: "audio-video",
     description:
       "Broadcast-grade cardioid condenser mic with 24-bit/96kHz conversion, tactile brass gain dial, zero-latency headphone monitoring, and a weighted shock-mounted base.",
@@ -208,7 +208,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-010",
     slug: "wireless-charging-pad",
     name: "Wireless Charging Pad",
-    brand: "Aura Hardware",
+    brand: "Velocity Hardware",
     categorySlug: "power-connectivity",
     description:
       "Ultra-slim Qi2-certified dual wireless charger wrapped in full-grain matte leather and anodized aluminum. Delivers up to 15W fast charging for phone and earbuds.",
@@ -222,7 +222,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-011",
     slug: "nvme-portable-ssd-2tb",
     name: "NVMe Portable SSD 2TB",
-    brand: "Aura Hardware",
+    brand: "Velocity Hardware",
     categorySlug: "power-connectivity",
     description:
       "Pocket-sized USB 3.2 Gen 2x2 solid-state drive reaching read speeds up to 2,000 MB/s. Housed in a ribbed thermal-dissipating aluminum enclosure with IP65 rating.",
@@ -237,7 +237,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     sku: "AURA-012",
     slug: "monitor-light-bar",
     name: "Monitor Light Bar",
-    brand: "Aura Atelier",
+    brand: "Velocity Atelier",
     categorySlug: "desk-architecture",
     description:
       "Asymmetric optical LED bar that illuminates your desk with zero screen glare. Includes a wireless knurled brass rotary dial for effortless brightness and warmth control.",
@@ -259,7 +259,7 @@ const SEED_COUPONS: SeedCoupon[] = [
     maxDiscount: 50,
   },
   {
-    code: "AURA25",
+    code: "VELO25",
     description: "$25 off orders of $150 or more",
     discountType: CouponType.FIXED,
     discountValue: 25,
@@ -288,7 +288,7 @@ async function main() {
     console.log(`  ✓ Category: ${saved.name}`);
   }
 
-  console.log(`Seeding ${SEED_PRODUCTS.length} Aura Shop products...`);
+  console.log(`Seeding ${SEED_PRODUCTS.length} Velocity products...`);
   for (const item of SEED_PRODUCTS) {
     const categoryId = categoryMap.get(item.categorySlug) ?? null;
     const product = await prisma.product.upsert({

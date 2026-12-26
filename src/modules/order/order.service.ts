@@ -56,7 +56,7 @@ export const runCheckoutSideEffects = async ({
   dispatchEmailEvent({
     eventId: `${orderId}:email`,
     recipient,
-    subject: "Order Confirmation — Aura Shop",
+    subject: "Order Confirmation — Velocity",
     body: `Thank you for your order!\n\nOrder ID: ${orderId}\nOrder Total: $${Number(grandTotal).toFixed(2)}\n\nWe will notify you once your order is confirmed and shipped.`,
     source: "Checkout",
   });
@@ -352,7 +352,7 @@ export const cancelOrderById = async (
   dispatchEmailEvent({
     eventId: `${order.id}:status:CANCELLED`,
     recipient: order.userEmail,
-    subject: `Order Cancelled (${order.id.slice(0, 8)}) — Aura Shop`,
+    subject: `Order Cancelled (${order.id.slice(0, 8)}) — Velocity`,
     body: `Your order ${order.id} has been cancelled.${reason ? `\nReason: ${reason}` : ""}\nReserved items have been returned to stock.`,
     source: "OrderStatus",
   });
@@ -375,20 +375,20 @@ const statusEmailCopy: Record<
   { subject: (id: string) => string; body: (order: { id: string; carrier?: string | null; trackingNumber?: string | null }) => string }
 > = {
   CONFIRMED: {
-    subject: (id) => `Order Confirmed (${id.slice(0, 8)}) — Aura Shop`,
+    subject: (id) => `Order Confirmed (${id.slice(0, 8)}) — Velocity`,
     body: (o) => `Good news! Your order ${o.id} has been confirmed and is being prepared for dispatch.`,
   },
   SHIPPED: {
-    subject: (id) => `Order Shipped (${id.slice(0, 8)}) — Aura Shop`,
+    subject: (id) => `Order Shipped (${id.slice(0, 8)}) — Velocity`,
     body: (o) =>
       `Your order ${o.id} is on its way!${o.carrier ? `\nCarrier: ${o.carrier}` : ""}${o.trackingNumber ? `\nTracking Number: ${o.trackingNumber}` : ""}`,
   },
   DELIVERED: {
-    subject: (id) => `Order Delivered (${id.slice(0, 8)}) — Aura Shop`,
-    body: (o) => `Your order ${o.id} has been delivered. We hope you enjoy your Aura Shop essentials!`,
+    subject: (id) => `Order Delivered (${id.slice(0, 8)}) — Velocity`,
+    body: (o) => `Your order ${o.id} has been delivered. We hope you enjoy your Velocity essentials!`,
   },
   CANCELLED: {
-    subject: (id) => `Order Cancelled (${id.slice(0, 8)}) — Aura Shop`,
+    subject: (id) => `Order Cancelled (${id.slice(0, 8)}) — Velocity`,
     body: (o) => `Your order ${o.id} has been cancelled.`,
   },
 };

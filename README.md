@@ -1,6 +1,6 @@
-# Aura Backend
+# Velocity Backend
 
-Modular monolith REST API for Aura Shop (storefront + admin dashboard), built with Express 5, TypeScript, Prisma (PostgreSQL), Redis, MinIO/S3, and Nodemailer.
+Modular monolith REST API for Velocity (storefront + admin dashboard), built with Express 5, TypeScript, Prisma (PostgreSQL), Redis, MinIO/S3, and Nodemailer.
 
 ## Architecture & Repository Structure
 
