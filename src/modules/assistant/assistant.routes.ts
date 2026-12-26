@@ -9,7 +9,7 @@ import {
 
 const assistantLimiter = createRateLimiter({
   windowMs: 5 * 60 * 1000,
-  max: 40,
+  max: 120,
   keyPrefix: "assistant-chat",
 });
 
