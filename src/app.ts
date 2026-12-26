@@ -13,7 +13,6 @@ import {
   notFoundHandler,
 } from "@/middlewares/http";
 import { addressRouter } from "@/modules/address/address.routes";
-import { assistantRouter } from "@/modules/assistant/assistant.routes";
 import { auditRouter } from "@/modules/audit/audit.routes";
 import { authRouter } from "@/modules/auth/auth.routes";
 import { cartRouter } from "@/modules/cart/cart.routes";
@@ -93,7 +92,6 @@ export const createApp = () => {
   app.use("/api", inventoryRouter);
   app.use("/api", cartRouter);
   app.use("/api", orderRouter);
-  app.use("/api", assistantRouter);
   app.use("/api", auditRouter);
 
   app.use(notFoundHandler);
