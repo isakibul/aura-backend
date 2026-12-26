@@ -1,8 +1,9 @@
 import { Router } from "express";
-import { requireAuth } from "@/middlewares/auth";
-import { getEmails, sendEmail } from "./controllers";
+import { requireAdmin, requireAuth } from "@/middlewares/auth";
+import { deleteEmail, getEmails, sendEmail } from "./controllers";
 
 export const emailRouter = Router();
 
-emailRouter.post("/emails/send", requireAuth, sendEmail);
-emailRouter.get("/emails", requireAuth, getEmails);
+emailRouter.post("/emails/send", requireAuth, requireAdmin, sendEmail);
+emailRouter.get("/emails", requireAuth, requireAdmin, getEmails);
+emailRouter.delete("/emails/:id", requireAuth, requireAdmin, deleteEmail);

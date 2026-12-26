@@ -127,3 +127,13 @@ export const listEmails = async ({
     },
   };
 };
+
+export const deleteEmailRecord = async (id: string) => {
+  const existing = await prisma.email.findUnique({ where: { id } });
+  if (!existing) {
+    return { status: "not_found" as const };
+  }
+
+  await prisma.email.delete({ where: { id } });
+  return { status: "deleted" as const, email: existing };
+};
