@@ -36,5 +36,17 @@ export const AssistantChatSchema = z.object({
   confirmOrder: z.boolean().optional().default(false),
 });
 
+export const AssistantTranscribeSchema = z.object({
+  audioBase64: z.string().min(16).max(6_000_000),
+  mimeType: z
+    .string()
+    .trim()
+    .min(3)
+    .max(80)
+    .refine((v) => v.startsWith("audio/"), "Invalid audio MIME type"),
+  language: z.enum(["en-US", "bn-BD"]).optional().default("en-US"),
+});
+
 export type AssistantChatInput = z.infer<typeof AssistantChatSchema>;
 export type PendingCheckout = z.infer<typeof PendingCheckoutSchema>;
+export type AssistantTranscribeInput = z.infer<typeof AssistantTranscribeSchema>;

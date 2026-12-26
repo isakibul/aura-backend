@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { optionalAuth } from "@/middlewares/auth";
 import { createRateLimiter } from "@/middlewares/rateLimit";
-import { chatWithAssistant } from "./controllers";
+import { chatWithAssistant, transcribeAssistantAudio } from "./controllers";
 
 const assistantLimiter = createRateLimiter({
   windowMs: 5 * 60 * 1000,
@@ -16,4 +16,10 @@ assistantRouter.post(
   assistantLimiter,
   optionalAuth,
   chatWithAssistant,
+);
+assistantRouter.post(
+  "/assistant/transcribe",
+  assistantLimiter,
+  optionalAuth,
+  transcribeAssistantAudio,
 );

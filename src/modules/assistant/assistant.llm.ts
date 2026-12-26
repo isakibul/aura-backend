@@ -258,3 +258,70 @@ export const runGeminiAssistant = async (
 
   throw new GeminiFallbackError("Tool loop limit reached");
 };
+
+export const transcribeAudioWithGemini = async ({
+  audioBase64,
+  mimeType,
+  language,
+}: {
+  audioBase64: string;
+  mimeType: string;
+  language: string;
+}): Promise<string> => {
+  if (!GEMINI_API_KEY) {
+    throw new Error(
+      "Voice recording requires GEMINI_API_KEY in aura-backend/.env (free from Google AI Studio).",
+    );
+  }
+
+  const cleanBase64 = audioBase64.includes(",")
+    ? audioBase64.split(",")[1]
+    : audioBase64;
+  const cleanMime = mimeType.split(";")[0].trim() || "audio/webm";
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              text: `Transcribe this spoken e-commerce shopping request accurately (primary language hint: ${language}; English, Bengali, or Banglish are all possible). Return ONLY the plain transcript text with no quotes or commentary. If silent or unintelligible, return an empty string.`,
+            },
+            {
+              inlineData: {
+                mimeType: cleanMime,
+                data: cleanBase64,
+              },
+            },
+          ],
+        },
+      ],
+      generationConfig: {
+        temperature: 0,
+        maxOutputTokens: 200,
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Audio transcription failed (Gemini HTTP ${response.status})`);
+  }
+
+  const data = (await response.json()) as {
+    candidates?: Array<{
+      content?: { parts?: Array<{ text?: string }> };
+    }>;
+  };
+
+  return (
+    data.candidates?.[0]?.content?.parts
+      ?.map((p) => p.text || "")
+      .join(" ")
+      .trim() || ""
+  );
+};

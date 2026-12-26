@@ -1,1 +1,1 @@
-export { chatWithAssistant } from "./chat";
+export { chatWithAssistant, transcribeAssistantAudio } from "./chat";
