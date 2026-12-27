@@ -11,6 +11,16 @@ type SendEmailOptions = EmailCreateInput & {
 const SENT_EVENT_TTL_SECONDS = 60 * 60 * 24 * 30;
 const EVENT_LOCK_TTL_SECONDS = 300;
 
+const SENSITIVE_EMAIL_SOURCE_RE =
+  /verif|password|reset|otp|auth|registration/i;
+
+const sanitizeEmailBodyForStorage = (source: string, body: string) => {
+  if (!SENSITIVE_EMAIL_SOURCE_RE.test(source)) {
+    return body;
+  }
+  return body.replace(/\b\d{4,8}\b/g, "[REDACTED]");
+};
+
 const persistEmail = async (
   input: EmailCreateInput,
   sender: string,
@@ -21,7 +31,7 @@ const persistEmail = async (
       sender,
       recipient: input.recipient,
       subject: input.subject,
-      body: input.body,
+      body: sanitizeEmailBodyForStorage(input.source, input.body),
       source: input.source,
       messageId: info.messageId,
       response: info.response,
@@ -118,7 +128,10 @@ export const listEmails = async ({
   ]);
 
   return {
-    emails,
+    emails: emails.map((email) => ({
+      ...email,
+      body: sanitizeEmailBodyForStorage(email.source, email.body),
+    })),
     meta: {
       page,
       limit,
