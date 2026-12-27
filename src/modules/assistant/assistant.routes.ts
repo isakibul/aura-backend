@@ -1,7 +1,11 @@
 import express, { Router } from "express";
 import { optionalAuth } from "@/middlewares/auth";
 import { createRateLimiter } from "@/middlewares/rateLimit";
-import { chatWithAssistant, transcribeAudio } from "./controllers";
+import {
+  chatWithAssistant,
+  speakAssistantReply,
+  transcribeAudio,
+} from "./controllers";
 
 const assistantLimiter = createRateLimiter({
   windowMs: 5 * 60 * 1000,
@@ -13,6 +17,12 @@ const transcribeLimiter = createRateLimiter({
   windowMs: 5 * 60 * 1000,
   max: 40,
   keyPrefix: "assistant-transcribe",
+});
+
+const speakLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  max: 60,
+  keyPrefix: "assistant-speak",
 });
 
 export const assistantRouter = Router();
@@ -33,3 +43,5 @@ assistantRouter.post(
   }),
   transcribeAudio,
 );
+
+assistantRouter.post("/assistant/speak", speakLimiter, speakAssistantReply);
