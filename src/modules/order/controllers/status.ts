@@ -15,7 +15,10 @@ export const cancelOrder = async (
     }
 
     const parsed = OrderCancelSchema.safeParse(req.body ?? {});
-    const reason = parsed.success ? parsed.data.reason : undefined;
+    if (!parsed.success) {
+      return res.status(400).json({ errors: parsed.error.message });
+    }
+    const reason = parsed.data.reason;
 
     const result = await cancelOrderById(String(req.params.id), user, reason);
     if (result.status === "not_found") {
@@ -64,6 +67,9 @@ export const updateOrderStatus = async (
     }
     if (result.status === "not_found") {
       return res.status(404).json({ message: "Order not found" });
+    }
+    if (result.status === "invalid_state") {
+      return res.status(400).json({ message: result.message });
     }
 
     return res.status(200).json(result.order);

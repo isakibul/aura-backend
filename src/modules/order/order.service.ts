@@ -300,27 +300,41 @@ export const getAuthorizedOrderById = async (
   return { status: "found" as const, order };
 };
 
+type PrismaTx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+const ALLOWED_STATUS_TRANSITIONS: Record<string, Set<string>> = {
+  PENDING: new Set(["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"]),
+  CONFIRMED: new Set(["CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"]),
+  SHIPPED: new Set(["SHIPPED", "DELIVERED"]),
+  DELIVERED: new Set(["DELIVERED"]),
+  CANCELLED: new Set(["CANCELLED"]),
+};
+
 const restoreOrderInventory = async (
   items: { productId: string; quantity: number }[],
+  db: PrismaTx | typeof prisma = prisma,
 ) => {
   for (const item of items) {
-    const inv = await prisma.inventory.findUnique({
+    if (item.quantity <= 0) continue;
+    const inv = await db.inventory.findUnique({
       where: { productId: item.productId },
+      select: { id: true },
     });
     if (!inv) continue;
-    const nextQty = inv.quantity + item.quantity;
-    await prisma.inventory.update({
+    const updated = await db.inventory.update({
       where: { id: inv.id },
       data: {
-        quantity: nextQty,
-        histories: {
-          create: {
-            actionType: "In",
-            quantityChanged: item.quantity,
-            lastQuantity: inv.quantity,
-            newQuantity: nextQty,
-          },
-        },
+        quantity: { increment: item.quantity },
+      },
+      select: { id: true, quantity: true },
+    });
+    await db.history.create({
+      data: {
+        inventoryId: updated.id,
+        actionType: "In",
+        quantityChanged: item.quantity,
+        lastQuantity: updated.quantity - item.quantity,
+        newQuantity: updated.quantity,
       },
     });
   }
@@ -346,19 +360,37 @@ export const cancelOrderById = async (
     };
   }
 
-  const order = await prisma.order.update({
-    where: { id },
-    data: {
-      status: "CANCELLED",
-      cancelledAt: new Date(),
-      ...(reason ? { cancelReason: reason } : {}),
-    },
-    include: { orderItems: true },
+  const order = await prisma.$transaction(async (tx) => {
+    const updated = await tx.order.updateMany({
+      where: {
+        id,
+        status: { in: ["PENDING", "CONFIRMED"] },
+      },
+      data: {
+        status: "CANCELLED",
+        cancelledAt: new Date(),
+        ...(reason ? { cancelReason: reason } : {}),
+      },
+    });
+
+    if (updated.count === 0) {
+      return null;
+    }
+
+    await restoreOrderInventory(existing.order.orderItems, tx);
+
+    return tx.order.findUnique({
+      where: { id },
+      include: { orderItems: true },
+    });
   });
 
-  await restoreOrderInventory(existing.order.orderItems).catch((err) => {
-    console.error(`[order] Failed to restore stock for order ${id}:`, err);
-  });
+  if (!order) {
+    return {
+      status: "invalid_state" as const,
+      message: "Order status has already changed and can no longer be cancelled",
+    };
+  }
 
   dispatchEmailEvent({
     eventId: `${order.id}:status:CANCELLED`,
@@ -422,23 +454,48 @@ export const updateOrderStatusById = async (
     return { status: "not_found" as const };
   }
 
-  const order = await prisma.order.update({
-    where: { id },
-    data: {
-      status,
-      ...(tracking?.trackingNumber !== undefined
-        ? { trackingNumber: tracking.trackingNumber }
-        : {}),
-      ...(tracking?.carrier !== undefined ? { carrier: tracking.carrier } : {}),
-      ...(status === "CANCELLED" && !existing.cancelledAt
-        ? { cancelledAt: new Date() }
-        : {}),
-    },
-    include: { orderItems: true },
+  const allowedNext = ALLOWED_STATUS_TRANSITIONS[existing.status];
+  if (!allowedNext || !allowedNext.has(status)) {
+    return {
+      status: "invalid_state" as const,
+      message: `Cannot transition order from ${existing.status} to ${status}`,
+    };
+  }
+
+  const order = await prisma.$transaction(async (tx) => {
+    const updated = await tx.order.updateMany({
+      where: { id, status: existing.status },
+      data: {
+        status,
+        ...(tracking?.trackingNumber !== undefined
+          ? { trackingNumber: tracking.trackingNumber }
+          : {}),
+        ...(tracking?.carrier !== undefined ? { carrier: tracking.carrier } : {}),
+        ...(status === "CANCELLED" && !existing.cancelledAt
+          ? { cancelledAt: new Date() }
+          : {}),
+      },
+    });
+
+    if (updated.count === 0) {
+      return null;
+    }
+
+    if (status === "CANCELLED" && existing.status !== "CANCELLED") {
+      await restoreOrderInventory(existing.orderItems, tx);
+    }
+
+    return tx.order.findUnique({
+      where: { id },
+      include: { orderItems: true },
+    });
   });
 
-  if (status === "CANCELLED" && existing.status !== "CANCELLED") {
-    await restoreOrderInventory(existing.orderItems).catch(() => undefined);
+  if (!order) {
+    return {
+      status: "invalid_state" as const,
+      message: "Order status was modified concurrently. Please retry.",
+    };
   }
 
   if (status !== existing.status && statusEmailCopy[status]) {
@@ -551,17 +608,19 @@ export const getOrderAnalytics = async (days = 14) => {
 };
 
 const csvEscape = (value: unknown) => {
-  const str = String(value ?? "");
-  if (/[",\n\r]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
+  const raw = String(value ?? "");
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  if (/[",\n\r]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
   }
-  return str;
+  return safe;
 };
 
 export const exportOrdersCsv = async () => {
   const orders = await prisma.order.findMany({
     include: { orderItems: true },
     orderBy: { createdAt: "desc" },
+    take: 10000,
   });
 
   const headers = [
