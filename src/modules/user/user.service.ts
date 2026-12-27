@@ -1,4 +1,4 @@
-import { AuthenticatedUser, isAdmin } from "@/lib/auth";
+import { AuthenticatedUser, isAdmin, isSuperAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
   UserCreateInput,
@@ -58,7 +58,7 @@ export const createUserProfileForAuthenticatedUser = async (
 ) => {
   return createUserRecord({
     authUserId: authUser.id,
-    email: input.email || authUser.email,
+    email: authUser.email,
     name: input.name || authUser.name,
     address: input.address,
     phone: input.phone,
@@ -96,17 +96,31 @@ export const updateUserRecord = async (
     return { status: "forbidden" as const };
   }
 
+  if (user.authUserId !== authUser.id && !isSuperAdmin(authUser)) {
+    const targetAuthUser = await prisma.user.findUnique({
+      where: { id: user.authUserId },
+      select: { role: true },
+    });
+    if (targetAuthUser && targetAuthUser.role !== "USER") {
+      return { status: "forbidden" as const };
+    }
+  }
+
+  const { email: _ignoredEmail, ...safeInput } = input as UserUpdateInput & {
+    email?: string;
+  };
+
   try {
     const updatedUser = await prisma.$transaction(async (tx) => {
       const updated = await tx.userProfile.update({
         where: { id },
-        data: input,
+        data: safeInput,
       });
 
-      if (typeof input.name === "string" && input.name.trim()) {
+      if (typeof safeInput.name === "string" && safeInput.name.trim()) {
         await tx.user.updateMany({
           where: { id: user.authUserId },
-          data: { name: input.name },
+          data: { name: safeInput.name },
         });
       }
 

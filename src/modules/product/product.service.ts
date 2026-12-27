@@ -208,7 +208,19 @@ export const deleteProductRecord = async (
     return { status: "not_found" as const };
   }
 
-  await prisma.product.delete({ where: { id } });
+  await prisma.$transaction(async (tx) => {
+    await tx.product.delete({ where: { id } });
+    await tx.inventory.deleteMany({
+      where: {
+        OR: [
+          { productId: id },
+          ...(existingProduct.inventoryId
+            ? [{ id: existingProduct.inventoryId }]
+            : []),
+        ],
+      },
+    });
+  });
 
   return { status: "deleted" as const };
 };

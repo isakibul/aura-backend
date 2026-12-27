@@ -25,9 +25,11 @@ export const recordAuditLog = (params: {
     });
 };
 
-export const slugify = (value: string) =>
-  value
+export const slugify = (value: string) => {
+  const slug = value
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+  return slug || `item-${Date.now().toString(36)}`;
+};

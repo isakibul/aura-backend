@@ -330,9 +330,12 @@ export const addToCartTool = async (
     (!lookup || /^(this|it|this one|this product)$/i.test(lookup.trim())) &&
     ctx.currentPath?.startsWith("/products/")
   ) {
-    lookup = decodeURIComponent(
-      ctx.currentPath.replace("/products/", "").split(/[?#]/)[0],
-    );
+    const rawSlug = ctx.currentPath.replace("/products/", "").split(/[?#]/)[0];
+    try {
+      lookup = decodeURIComponent(rawSlug);
+    } catch {
+      lookup = rawSlug;
+    }
   }
   const product = await findBestMatchingProduct(lookup);
   if (!product) {

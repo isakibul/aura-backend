@@ -77,11 +77,28 @@ export const createErrorHandler = ({
   return (err: unknown, req, res, _next) => {
     const isHttpError =
       err instanceof HttpError && Number.isInteger(err.statusCode);
-    const statusCode = isHttpError ? err.statusCode : 500;
+    const errWithCode = err as { code?: string; details?: unknown };
+
+    let statusCode = isHttpError ? err.statusCode : 500;
+    let prismaMessage: string | null = null;
+    if (!isHttpError && typeof errWithCode?.code === "string") {
+      if (errWithCode.code === "P2002") {
+        statusCode = 409;
+        prismaMessage = "A record with this unique value already exists";
+      } else if (errWithCode.code === "P2025") {
+        statusCode = 404;
+        prismaMessage = "Requested resource was not found";
+      } else if (errWithCode.code === "P2003") {
+        statusCode = 400;
+        prismaMessage = "Invalid reference to a related resource";
+      }
+    }
+
     const exposeMessage = statusCode < 500;
     const errorObj = err instanceof Error ? err : new Error(String(err));
-    const message = exposeMessage ? errorObj.message : "Internal Server Error";
-    const errWithCode = err as { code?: string; details?: unknown };
+    const message =
+      prismaMessage ??
+      (exposeMessage ? errorObj.message : "Internal Server Error");
 
     logger.error("request_error", {
       errorName: errorObj.name,
