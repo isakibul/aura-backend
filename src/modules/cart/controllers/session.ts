@@ -38,9 +38,8 @@ export const clearCart = async (
       return res.status(200).json({ message: "Cart is empty" });
     }
 
-    const finalized = req.headers["x-cart-finalized"] === "true";
     const cleared = await clearCartService(cartSessionId, {
-      releaseInventory: !finalized,
+      releaseInventory: true,
     });
     if (!cleared) {
       return res.status(200).json({ message: "Cart is empty" });

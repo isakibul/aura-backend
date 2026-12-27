@@ -111,27 +111,36 @@ export const checkoutCart = async (
     return { status: "empty_cart" };
   }
 
-  const productDetails = await Promise.all(
-    cartItems.map(async (item) => {
-      const product = await prisma.product.findUnique({
-        where: { id: item.productId },
-      });
+  const productIds = Array.from(new Set(cartItems.map((i) => i.productId)));
+  const products = await prisma.product.findMany({
+    where: { id: { in: productIds } },
+  });
+  const productById = new Map(products.map((p) => [p.id, p]));
 
-      if (!product) {
-        throw new HttpError(404, `Product ${item.productId} not found`);
-      }
+  const productDetails = cartItems.map((item) => {
+    const product = productById.get(item.productId);
 
-      const unitPrice = Number(product.price);
-      return {
-        productId: product.id,
-        productName: product.name,
-        sku: product.sku,
-        price: unitPrice,
-        quantity: item.quantity,
-        total: unitPrice * item.quantity,
-      };
-    }),
-  );
+    if (!product) {
+      throw new HttpError(404, `Product ${item.productId} not found`);
+    }
+
+    if (product.status !== "PUBLISHED") {
+      throw new HttpError(
+        400,
+        `Product "${product.name}" is no longer available`,
+      );
+    }
+
+    const unitPrice = Number(product.price);
+    return {
+      productId: product.id,
+      productName: product.name,
+      sku: product.sku,
+      price: unitPrice,
+      quantity: item.quantity,
+      total: unitPrice * item.quantity,
+    };
+  });
 
   const subtotal = Number(
     productDetails.reduce((acc, item) => acc + item.total, 0).toFixed(2),
@@ -159,10 +168,12 @@ export const checkoutCart = async (
   try {
     const order = await prisma.$transaction(async (tx) => {
       if (appliedCouponCode) {
+        const now = new Date();
         const updated = await tx.coupon.updateMany({
           where: {
             code: appliedCouponCode,
             active: true,
+            OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
             ...(appliedCouponLimit !== null
               ? { usedCount: { lt: appliedCouponLimit } }
               : {}),

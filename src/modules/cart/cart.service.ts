@@ -1,6 +1,7 @@
 import { v4 as uuid } from "uuid";
 import { CART_TTL } from "@/config";
 import { HttpError } from "@/lib/httpError";
+import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { updateInventoryQuantity } from "@/modules/inventory/inventory.service";
 
@@ -23,7 +24,10 @@ type ClearCartOptions = {
 
 const sessionKey = (id: string) => `sessions:${id}`;
 const cartKey = (id: string) => `cart:${id}`;
+const itemLockKey = (sessionId: string, productId: string) =>
+  `cart:lock:${sessionId}:${productId}`;
 const EVENT_DEDUPE_TTL_SECONDS = 86400;
+const ITEM_LOCK_TTL_SECONDS = 10;
 
 const parseCartItem = (value: string): StoredCartItem => {
   return JSON.parse(value) as StoredCartItem;
@@ -68,73 +72,116 @@ export const addCartItem = async (
   cartSessionId: string,
   item: CartItemInput,
 ) => {
-  const existingItem = await redis.hget(cartKey(cartSessionId), item.productId);
-  const parsedExistingItem = existingItem ? parseCartItem(existingItem) : null;
-  const existingQuantity = parsedExistingItem?.quantity || 0;
+  if (item.quantity > 0) {
+    const product = await prisma.product.findUnique({
+      where: { id: item.productId },
+      select: { id: true, status: true, inventoryId: true },
+    });
 
-  if (
-    parsedExistingItem &&
-    parsedExistingItem.inventoryId !== item.inventoryId
-  ) {
-    return {
-      status: "conflict" as const,
-      message: "Product already exists in cart with another inventory item",
-    };
+    if (!product || product.status !== "PUBLISHED") {
+      throw new HttpError(404, "Product is not available");
+    }
+
+    if (!product.inventoryId || product.inventoryId !== item.inventoryId) {
+      throw new HttpError(400, "Invalid inventory item for product");
+    }
   }
 
-  const quantityDelta = item.quantity - existingQuantity;
-
-  if (quantityDelta > 0) {
-    await adjustInventory(item.inventoryId, quantityDelta, "Out");
+  const lockKey = itemLockKey(cartSessionId, item.productId);
+  const lockToken = uuid();
+  const acquired = await redis.set(
+    lockKey,
+    lockToken,
+    "EX",
+    ITEM_LOCK_TTL_SECONDS,
+    "NX",
+  );
+  if (!acquired) {
+    throw new HttpError(
+      409,
+      "Cart item is currently being updated. Please retry.",
+    );
   }
 
   try {
-    if (item.quantity === 0) {
-      await redis.hdel(cartKey(cartSessionId), item.productId);
-    } else {
-      await redis.hset(
-        cartKey(cartSessionId),
-        item.productId,
-        JSON.stringify({
-          inventoryId: item.inventoryId,
-          quantity: item.quantity,
-        }),
-      );
+    const existingItem = await redis.hget(
+      cartKey(cartSessionId),
+      item.productId,
+    );
+    const parsedExistingItem = existingItem
+      ? parseCartItem(existingItem)
+      : null;
+    const existingQuantity = parsedExistingItem?.quantity || 0;
+
+    if (
+      parsedExistingItem &&
+      parsedExistingItem.inventoryId !== item.inventoryId
+    ) {
+      return {
+        status: "conflict" as const,
+        message: "Product already exists in cart with another inventory item",
+      };
     }
 
-    await redis.expire(sessionKey(cartSessionId), CART_TTL);
-    await redis.persist(cartKey(cartSessionId));
-  } catch (error) {
+    const quantityDelta = item.quantity - existingQuantity;
+
     if (quantityDelta > 0) {
-      await adjustInventory(item.inventoryId, quantityDelta, "In").catch(
-        () => {},
-      );
+      await adjustInventory(item.inventoryId, quantityDelta, "Out");
     }
 
-    throw error;
-  }
-
-  if (quantityDelta < 0) {
     try {
-      await adjustInventory(item.inventoryId, Math.abs(quantityDelta), "In");
-    } catch (error) {
-      if (parsedExistingItem) {
+      if (item.quantity === 0) {
+        await redis.hdel(cartKey(cartSessionId), item.productId);
+      } else {
         await redis.hset(
           cartKey(cartSessionId),
           item.productId,
-          JSON.stringify(parsedExistingItem),
+          JSON.stringify({
+            inventoryId: item.inventoryId,
+            quantity: item.quantity,
+          }),
+        );
+      }
+
+      await redis.expire(sessionKey(cartSessionId), CART_TTL);
+      await redis.persist(cartKey(cartSessionId));
+    } catch (error) {
+      if (quantityDelta > 0) {
+        await adjustInventory(item.inventoryId, quantityDelta, "In").catch(
+          () => {},
         );
       }
 
       throw error;
     }
-  }
 
-  return {
-    status: "updated" as const,
-    message:
-      item.quantity === 0 ? "Item removed from cart" : "Item added to cart",
-  };
+    if (quantityDelta < 0) {
+      try {
+        await adjustInventory(item.inventoryId, Math.abs(quantityDelta), "In");
+      } catch (error) {
+        if (parsedExistingItem) {
+          await redis.hset(
+            cartKey(cartSessionId),
+            item.productId,
+            JSON.stringify(parsedExistingItem),
+          );
+        }
+
+        throw error;
+      }
+    }
+
+    return {
+      status: "updated" as const,
+      message:
+        item.quantity === 0 ? "Item removed from cart" : "Item added to cart",
+    };
+  } finally {
+    const currentToken = await redis.get(lockKey).catch(() => null);
+    if (currentToken === lockToken) {
+      await redis.del(lockKey).catch(() => {});
+    }
+  }
 };
 
 export const updateCartItemQuantity = async (
@@ -192,9 +239,15 @@ export const clearCart = async (
   options: ClearCartOptions = {},
 ) => {
   const releaseInventory = options.releaseInventory ?? true;
-  const data = await redis.hgetall(cartKey(id));
+  const txResult = await redis
+    .multi()
+    .hgetall(cartKey(id))
+    .del(cartKey(id))
+    .del(sessionKey(id))
+    .exec();
+
+  const data = (txResult?.[0]?.[1] as Record<string, string> | null) ?? {};
   if (Object.keys(data).length === 0) {
-    await redis.del(sessionKey(id));
     return false;
   }
 
@@ -220,9 +273,6 @@ export const clearCart = async (
       ),
     );
   }
-
-  await redis.del(cartKey(id));
-  await redis.del(sessionKey(id));
 
   return true;
 };
