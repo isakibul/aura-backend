@@ -93,13 +93,30 @@ export const refreshToken = async (
     try {
       const cached = await redis.get(graceKey);
       if (cached) {
-        return res.status(200).json(JSON.parse(cached));
+        const parsed = JSON.parse(cached) as
+          | { userId: string; issuedAt: number; tokens: unknown }
+          | Record<string, unknown>;
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          "userId" in parsed &&
+          "issuedAt" in parsed &&
+          "tokens" in parsed
+        ) {
+          const revokedBefore = await redis.get(
+            `auth:revoked-before:${parsed.userId}`,
+          );
+          if (!revokedBefore || Number(revokedBefore) <= Number(parsed.issuedAt)) {
+            return res.status(200).json(parsed.tokens);
+          }
+          await redis.del(graceKey).catch(() => {});
+        }
       }
     } catch {
       // Ignore Redis read failures and proceed with DB rotation
     }
 
-    const tokens = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const storedToken = await tx.refreshToken.findUnique({
         where: { tokenHash },
         include: {
@@ -139,18 +156,29 @@ export const refreshToken = async (
         return null;
       }
 
-      return createTokenPair(tx, storedToken.user);
+      const pair = await createTokenPair(tx, storedToken.user);
+      return { userId: storedToken.user.id, tokens: pair };
     });
 
-    if (!tokens) {
+    if (!result) {
       return res.status(401).json({ message: "Invalid refresh token" });
     }
 
     // Short 30s grace window so concurrent Next.js proxy + RSC + /api/auth/session
     // requests sharing the same cookie don't trigger a false-positive 401 sign-out.
-    await redis.setex(graceKey, 30, JSON.stringify(tokens)).catch(() => {});
+    await redis
+      .setex(
+        graceKey,
+        30,
+        JSON.stringify({
+          userId: result.userId,
+          issuedAt: Date.now(),
+          tokens: result.tokens,
+        }),
+      )
+      .catch(() => {});
 
-    return res.status(200).json(tokens);
+    return res.status(200).json(result.tokens);
   } catch (error) {
     next(error);
   }

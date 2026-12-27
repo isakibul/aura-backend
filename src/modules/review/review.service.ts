@@ -4,7 +4,10 @@ import type { ReviewUpsertInput } from "./review.schema";
 
 const resolveProductId = async (idOrSlug: string) => {
   const product = await prisma.product.findFirst({
-    where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
+    where: {
+      status: "PUBLISHED",
+      OR: [{ id: idOrSlug }, { slug: idOrSlug }],
+    },
     select: { id: true },
   });
   return product?.id ?? null;

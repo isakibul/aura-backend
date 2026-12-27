@@ -42,6 +42,12 @@ const verificationLimiter = createRateLimiter({
   keyPrefix: "verification",
 });
 
+const passwordChangeLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  keyPrefix: "change-password",
+});
+
 export const authRouter = Router();
 
 authRouter.post("/auth/register", registerLimiter, register);
@@ -57,7 +63,12 @@ authRouter.post(
 authRouter.post("/auth/verify-token", verifyAccessToken);
 authRouter.post("/auth/forgot-password", verificationLimiter, forgotPassword);
 authRouter.post("/auth/reset-password", verificationLimiter, resetPassword);
-authRouter.post("/auth/change-password", requireAuth, changePassword);
+authRouter.post(
+  "/auth/change-password",
+  requireAuth,
+  passwordChangeLimiter,
+  changePassword,
+);
 authRouter.get("/auth/users", requireAuth, requireAdmin, listUsers);
 authRouter.post("/auth/users", requireAuth, requireAdmin, createAuthUser);
 authRouter.patch("/auth/users/:id", requireAuth, requireAdmin, updateAuthUser);

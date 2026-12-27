@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from "express";
 import { recordAuditLog } from "@/lib/audit";
 import { getAuthenticatedUser, isAdmin, isSuperAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { redis } from "@/lib/redis";
 import {
   AdminUserCreateSchema,
   AdminUserQuerySchema,
@@ -183,11 +184,13 @@ export const updateAuthUser = async (
 
     if (
       targetId === authUser.id &&
-      ((role && role !== authUser.role) || (status && status !== "ACTIVE"))
+      ((role && role !== authUser.role) ||
+        (status && status !== "ACTIVE") ||
+        verified === false)
     ) {
       return res
         .status(400)
-        .json({ message: "You cannot demote or deactivate your own account" });
+        .json({ message: "You cannot demote, unverify, or deactivate your own account" });
     }
 
     const existing = await prisma.user.findUnique({
@@ -214,21 +217,26 @@ export const updateAuthUser = async (
 
     if (
       existing.role === "SUPERADMIN" &&
-      ((role && role !== "SUPERADMIN") || (status && status !== "ACTIVE"))
+      ((role && role !== "SUPERADMIN") ||
+        (status && status !== "ACTIVE") ||
+        verified === false)
     ) {
       const activeSuperAdmins = await prisma.user.count({
-        where: { role: "SUPERADMIN", status: "ACTIVE" },
+        where: { role: "SUPERADMIN", status: "ACTIVE", verified: true },
       });
       if (activeSuperAdmins <= 1) {
         return res.status(400).json({
-          message: "Cannot demote or deactivate the last active Superadmin",
+          message: "Cannot demote, unverify, or deactivate the last active Superadmin",
         });
       }
     }
 
     const hashedPassword = password ? await bcrypt.hash(password, 10) : undefined;
     const shouldRevoke =
-      status === "SUSPENDED" || status === "INACTIVE" || Boolean(hashedPassword);
+      status === "SUSPENDED" ||
+      status === "INACTIVE" ||
+      verified === false ||
+      Boolean(hashedPassword);
 
     try {
       const updated = await prisma.$transaction(async (tx) => {
@@ -264,6 +272,12 @@ export const updateAuthUser = async (
 
         return user;
       });
+
+      if (shouldRevoke) {
+        await redis
+          .setex(`auth:revoked-before:${targetId}`, 60, String(Date.now()))
+          .catch(() => {});
+      }
 
       recordAuditLog({
         actor: authUser,
@@ -334,16 +348,19 @@ export const deleteAuthUser = async (
 
     if (existing.role === "SUPERADMIN") {
       const superAdminCount = await prisma.user.count({
-        where: { role: "SUPERADMIN" },
+        where: { role: "SUPERADMIN", status: "ACTIVE", verified: true },
       });
       if (superAdminCount <= 1) {
         return res.status(400).json({
-          message: "Cannot delete the last Superadmin account",
+          message: "Cannot delete the last active Superadmin account",
         });
       }
     }
 
     await prisma.user.delete({ where: { id: targetId } });
+    await redis
+      .setex(`auth:revoked-before:${targetId}`, 60, String(Date.now()))
+      .catch(() => {});
 
     recordAuditLog({
       actor: authUser,

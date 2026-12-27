@@ -6,7 +6,11 @@ export const listCategories = async () => {
   const categories = await prisma.category.findMany({
     orderBy: { name: "asc" },
     include: {
-      _count: { select: { products: true } },
+      _count: {
+        select: {
+          products: { where: { status: "PUBLISHED" } },
+        },
+      },
     },
   });
 

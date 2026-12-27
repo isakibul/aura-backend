@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import type { NextFunction, Request, Response } from "express";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { redis } from "@/lib/redis";
 import { dispatchEmailEvent } from "@/modules/email/email.service";
 import {
   ChangePasswordSchema,
@@ -158,6 +159,10 @@ export const resetPassword = async (
       }),
     ]);
 
+    await redis
+      .setex(`auth:revoked-before:${user.id}`, 60, String(Date.now()))
+      .catch(() => {});
+
     return res.status(200).json({ message: "Password reset successfully" });
   } catch (error) {
     next(error);
@@ -210,6 +215,10 @@ export const changePassword = async (
         data: { revokedAt: new Date() },
       }),
     ]);
+
+    await redis
+      .setex(`auth:revoked-before:${user.id}`, 60, String(Date.now()))
+      .catch(() => {});
 
     return res.status(200).json({ message: "Password changed successfully" });
   } catch (error) {

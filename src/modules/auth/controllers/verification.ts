@@ -28,6 +28,9 @@ export const verifyEmail = async (
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
+    if (user.status === "SUSPENDED" || user.status === "INACTIVE") {
+      return res.status(403).json({ error: "Account is not available" });
+    }
     if (user.verified && user.status === "ACTIVE") {
       return res.status(200).json({ message: "Email already verified" });
     }
@@ -117,6 +120,9 @@ export const resendVerification = async (
     });
     if (!user) {
       return res.status(404).json({ error: "User not found" });
+    }
+    if (user.status === "SUSPENDED" || user.status === "INACTIVE") {
+      return res.status(403).json({ error: "Account is not available" });
     }
     if (user.verified && user.status === "ACTIVE") {
       return res.status(200).json({ message: "Email already verified" });

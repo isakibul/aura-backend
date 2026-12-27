@@ -34,11 +34,16 @@ export const createRateLimiter = ({
       : null;
 
   return async (req: Request, res: Response, next: NextFunction) => {
-    const identifier =
-      req.body?.email ||
-      req.headers["x-forwarded-for"] ||
-      req.ip ||
-      "anonymous";
+    const ip = req.ip || req.socket?.remoteAddress || "unknown";
+    const email =
+      typeof req.body?.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+    const identifier = req.user?.id
+      ? `${req.user.id}:${ip}`
+      : email
+        ? `${ip}:${email}`
+        : ip;
     const key = `${keyPrefix}:${identifier}`;
 
     try {

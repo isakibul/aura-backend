@@ -1,13 +1,15 @@
 import { z } from "zod";
 
+const normalizedEmail = z.string().trim().email().toLowerCase();
+
 export const UserCreateSchema = z.object({
-  email: z.string().email(),
+  email: normalizedEmail,
   password: z.string().min(8).max(128),
   name: z.string().trim().min(2).max(50),
 });
 
 export const UserLoginSchema = z.object({
-  email: z.string().email(),
+  email: normalizedEmail,
   password: z.string().min(1),
 });
 
@@ -16,12 +18,12 @@ export const AccessTokenSchema = z.object({
 });
 
 export const EmailVerificationSchema = z.object({
-  email: z.string().email(),
+  email: normalizedEmail,
   code: z.string().length(6),
 });
 
 export const ResendVerificationSchema = z.object({
-  email: z.string().email(),
+  email: normalizedEmail,
 });
 
 export const RefreshTokenSchema = z.object({
@@ -29,11 +31,11 @@ export const RefreshTokenSchema = z.object({
 });
 
 export const ForgotPasswordSchema = z.object({
-  email: z.string().email(),
+  email: normalizedEmail,
 });
 
 export const ResetPasswordSchema = z.object({
-  email: z.string().email(),
+  email: normalizedEmail,
   code: z.string().length(6),
   newPassword: z.string().min(8).max(128),
 });
