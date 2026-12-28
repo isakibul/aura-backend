@@ -76,7 +76,7 @@ const SEED_CATEGORIES: SeedCategory[] = [
 
 const SEED_PRODUCTS: SeedProduct[] = [
   {
-    sku: "AURA-001",
+    sku: "VELO-001",
     slug: "mechanical-keyboard",
     name: "Mechanical Keyboard",
     brand: "Velocity Studio",
@@ -91,7 +91,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     initialStock: 24,
   },
   {
-    sku: "AURA-002",
+    sku: "VELO-002",
     slug: "ergonomic-wireless-mouse",
     name: "Ergonomic Wireless Mouse",
     brand: "Velocity Studio",
@@ -105,7 +105,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     initialStock: 38,
   },
   {
-    sku: "AURA-003",
+    sku: "VELO-003",
     slug: "studio-reference-headphones",
     name: "Studio Reference Headphones",
     brand: "Velocity Acoustics",
@@ -120,7 +120,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     initialStock: 18,
   },
   {
-    sku: "AURA-004",
+    sku: "VELO-004",
     slug: "thunderbolt-4-dock",
     name: "Thunderbolt 4 Dock",
     brand: "Velocity Hardware",
@@ -134,7 +134,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     initialStock: 15,
   },
   {
-    sku: "AURA-005",
+    sku: "VELO-005",
     slug: "architectural-desk-lamp",
     name: "Architectural Desk Lamp",
     brand: "Velocity Atelier",
@@ -149,7 +149,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     initialStock: 22,
   },
   {
-    sku: "AURA-006",
+    sku: "VELO-006",
     slug: "merino-wool-desk-mat",
     name: "Merino Wool Desk Mat",
     brand: "Velocity Atelier",
@@ -163,7 +163,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     initialStock: 45,
   },
   {
-    sku: "AURA-007",
+    sku: "VELO-007",
     slug: "aluminum-laptop-stand",
     name: "Aluminum Laptop Stand",
     brand: "Velocity Atelier",
@@ -177,7 +177,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     initialStock: 30,
   },
   {
-    sku: "AURA-008",
+    sku: "VELO-008",
     slug: "4k-studio-webcam",
     name: "4K Studio Webcam",
     brand: "Velocity Optics",
@@ -191,7 +191,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     initialStock: 20,
   },
   {
-    sku: "AURA-009",
+    sku: "VELO-009",
     slug: "usb-c-condenser-microphone",
     name: "USB-C Condenser Microphone",
     brand: "Velocity Acoustics",
@@ -205,7 +205,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     initialStock: 16,
   },
   {
-    sku: "AURA-010",
+    sku: "VELO-010",
     slug: "wireless-charging-pad",
     name: "Wireless Charging Pad",
     brand: "Velocity Hardware",
@@ -219,7 +219,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     initialStock: 40,
   },
   {
-    sku: "AURA-011",
+    sku: "VELO-011",
     slug: "nvme-portable-ssd-2tb",
     name: "NVMe Portable SSD 2TB",
     brand: "Velocity Hardware",
@@ -234,7 +234,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     initialStock: 28,
   },
   {
-    sku: "AURA-012",
+    sku: "VELO-012",
     slug: "monitor-light-bar",
     name: "Monitor Light Bar",
     brand: "Velocity Atelier",
