@@ -1,12 +1,12 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: aura-postgres
+    container_name: next-gear-postgres
     restart: on-failure
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: aura_shop
+      POSTGRES_DB: next_gear
     ports:
       - "5433:5432"
     volumes:
@@ -19,7 +19,7 @@ services:
 
   mailhog:
     image: mailhog/mailhog
-    container_name: aura-mailhog
+    container_name: next-gear-mailhog
     restart: on-failure
     ports:
       - "1026:1025"
@@ -29,7 +29,7 @@ services:
 
   redis-stack:
     image: redis/redis-stack:latest
-    container_name: aura-redis-stack
+    container_name: next-gear-redis-stack
     ports:
       - "6380:6379"
       - "8011:8001"
@@ -45,7 +45,7 @@ services:
 
   minio:
     image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
-    container_name: aura-minio
+    container_name: next-gear-minio
     restart: on-failure
     command: server /data --console-address ":9001"
     environment:

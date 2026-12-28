@@ -5,7 +5,7 @@ Modular monolith REST API for NextGear (storefront + admin dashboard), built wit
 ## Architecture & Repository Structure
 
 ```txt
-aura-backend/
+next-gear-backend/
 ├── prisma/
 │   └── schema.prisma       # Single unified PostgreSQL schema
 ├── src/
