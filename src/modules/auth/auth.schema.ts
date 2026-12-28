@@ -49,7 +49,7 @@ export const AdminUserQuerySchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
   limit: z.coerce.number().int().positive().max(100).optional().default(20),
   search: z.string().trim().optional(),
-  role: z.enum(["USER", "ADMIN", "SUPERADMIN"]).optional(),
+  role: z.enum(["USER", "DEMO_ADMIN", "ADMIN", "SUPERADMIN"]).optional(),
   status: z.enum(["PENDING", "ACTIVE", "INACTIVE", "SUSPENDED"]).optional(),
 });
 
@@ -58,7 +58,7 @@ export const AdminUserCreateSchema = z
     name: z.string().trim().min(2).max(50),
     email: z.string().trim().email().toLowerCase(),
     password: z.string().min(8).max(128),
-    role: z.enum(["USER", "ADMIN", "SUPERADMIN"]).optional().default("USER"),
+    role: z.enum(["USER", "DEMO_ADMIN", "ADMIN", "SUPERADMIN"]).optional().default("USER"),
     status: z
       .enum(["PENDING", "ACTIVE", "INACTIVE", "SUSPENDED"])
       .optional()
@@ -72,7 +72,7 @@ export const AdminUserUpdateSchema = z
     name: z.string().trim().min(2).max(50).optional(),
     email: z.string().trim().email().toLowerCase().optional(),
     password: z.string().min(8).max(128).optional(),
-    role: z.enum(["USER", "ADMIN", "SUPERADMIN"]).optional(),
+    role: z.enum(["USER", "DEMO_ADMIN", "ADMIN", "SUPERADMIN"]).optional(),
     status: z.enum(["PENDING", "ACTIVE", "INACTIVE", "SUSPENDED"]).optional(),
     verified: z.boolean().optional(),
   })

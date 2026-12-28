@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAdmin, requireAuth } from "@/middlewares/auth";
+import { requireAdmin, requireAdminViewer, requireAuth } from "@/middlewares/auth";
 import { createRateLimiter } from "@/middlewares/rateLimit";
 import {
   createCoupon,
@@ -18,7 +18,7 @@ const couponValidateLimiter = createRateLimiter({
 export const couponRouter = Router();
 
 couponRouter.post("/coupons/validate", couponValidateLimiter, validateCoupon);
-couponRouter.get("/coupons", requireAuth, requireAdmin, getCoupons);
+couponRouter.get("/coupons", requireAuth, requireAdminViewer, getCoupons);
 couponRouter.post("/coupons", requireAuth, requireAdmin, createCoupon);
 couponRouter.put("/coupons/:id", requireAuth, requireAdmin, updateCoupon);
 couponRouter.delete("/coupons/:id", requireAuth, requireAdmin, deleteCoupon);

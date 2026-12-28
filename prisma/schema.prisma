@@ -12,6 +12,7 @@ datasource db {
 
 enum Role {
   USER
+  DEMO_ADMIN
   ADMIN
   SUPERADMIN
 }

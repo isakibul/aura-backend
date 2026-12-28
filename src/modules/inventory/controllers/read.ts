@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { getAuthenticatedUser, isAdmin } from "@/lib/auth";
+import { getAuthenticatedUser, isAdminViewer } from "@/lib/auth";
 import { InventoryDetailsQuerySchema } from "../inventory.schema";
 import {
   getInventoryQuantity,
@@ -16,7 +16,7 @@ export const getInventoryById = async (
     if (!user) {
       return res.status(401).json({ message: "Unauthorized" });
     }
-    if (!isAdmin(user)) {
+    if (!isAdminViewer(user)) {
       return res.status(403).json({ message: "Forbidden" });
     }
 
@@ -41,7 +41,7 @@ export const getInventoryDetails = async (
     if (!user) {
       return res.status(401).json({ message: "Unauthorized" });
     }
-    if (!isAdmin(user)) {
+    if (!isAdminViewer(user)) {
       return res.status(403).json({ message: "Forbidden" });
     }
 

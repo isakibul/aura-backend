@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import type { NextFunction, Request, Response } from "express";
 import { recordAuditLog } from "@/lib/audit";
-import { getAuthenticatedUser, isAdmin, isSuperAdmin } from "@/lib/auth";
+import { getAuthenticatedUser, isAdmin, isAdminViewer, isSuperAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import {
@@ -31,7 +31,7 @@ export const listUsers = async (
     if (!authUser) {
       return res.status(401).json({ message: "Unauthorized" });
     }
-    if (!isAdmin(authUser)) {
+    if (!isAdminViewer(authUser)) {
       return res.status(403).json({ message: "Forbidden" });
     }
 

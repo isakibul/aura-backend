@@ -132,3 +132,65 @@ export const seedAdminUser = async (options: SeedAdminOptions = {}) => {
   logger?.info("admin_seeded", { email: created.email, userId: created.id });
   return { status: "created" as const, userId: created.id };
 };
+
+export const seedDemoAdminUser = async ({
+  logger,
+}: {
+  logger?: {
+    info: (msg: string, meta?: Record<string, unknown>) => void;
+    warn: (msg: string, meta?: Record<string, unknown>) => void;
+  };
+} = {}) => {
+  const email = (process.env.DEMO_ADMIN_EMAIL || "demo@nextgear.shop")
+    .trim()
+    .toLowerCase();
+  const password = process.env.DEMO_ADMIN_PASSWORD || "Demo@12345";
+  const name = (process.env.DEMO_ADMIN_NAME || "Demo Admin").trim();
+
+  if (!email || !password || password.length < 8) {
+    return { status: "skipped" as const, reason: "invalid_env" };
+  }
+
+  const existing = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true, role: true, verified: true, status: true },
+  });
+
+  if (existing) {
+    if (
+      existing.role !== "DEMO_ADMIN" ||
+      !existing.verified ||
+      existing.status !== "ACTIVE"
+    ) {
+      await prisma.user.update({
+        where: { id: existing.id },
+        data: { role: "DEMO_ADMIN", verified: true, status: "ACTIVE" },
+      });
+      logger?.info("demo_admin_synced", { email });
+      return { status: "updated" as const, userId: existing.id };
+    }
+    return { status: "exists" as const, userId: existing.id };
+  }
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+  const created = await prisma.user.create({
+    data: {
+      name,
+      email,
+      password: hashedPassword,
+      role: "DEMO_ADMIN",
+      verified: true,
+      status: "ACTIVE",
+    },
+    select: { id: true, name: true, email: true },
+  });
+
+  await createUserRecord({
+    authUserId: created.id,
+    name: created.name,
+    email: created.email,
+  }).catch(() => {});
+
+  logger?.info("demo_admin_seeded", { email: created.email, userId: created.id });
+  return { status: "created" as const, userId: created.id };
+};

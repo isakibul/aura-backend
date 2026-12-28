@@ -1,5 +1,5 @@
 import { recordAuditLog } from "@/lib/audit";
-import { AuthenticatedUser, isAdmin } from "@/lib/auth";
+import { AuthenticatedUser, isAdmin, isAdminViewer } from "@/lib/auth";
 import { HttpError } from "@/lib/httpError";
 import { prisma } from "@/lib/prisma";
 import {
@@ -258,7 +258,7 @@ export const listOrders = async ({
   page: number;
   limit: number;
 }) => {
-  const where = isAdmin(user) ? {} : { userId: user.id };
+  const where = isAdminViewer(user) ? {} : { userId: user.id };
   const [orders, total] = await Promise.all([
     prisma.order.findMany({
       where,
@@ -293,7 +293,7 @@ export const getAuthorizedOrderById = async (
   if (!order) {
     return { status: "not_found" as const };
   }
-  if (!isAdmin(user) && order.userId !== user.id) {
+  if (!isAdminViewer(user) && order.userId !== user.id) {
     return { status: "forbidden" as const };
   }
 

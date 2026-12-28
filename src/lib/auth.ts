@@ -20,5 +20,13 @@ export const getAuthenticatedUser = (
 export const isSuperAdmin = (user: AuthenticatedUser | null) =>
   user?.role === "SUPERADMIN";
 
+export const isDemoAdmin = (user: AuthenticatedUser | null) =>
+  user?.role === "DEMO_ADMIN";
+
 export const isAdmin = (user: AuthenticatedUser | null) =>
   user?.role === "ADMIN" || user?.role === "SUPERADMIN";
+
+export const isAdminViewer = (user: AuthenticatedUser | null) =>
+  user?.role === "DEMO_ADMIN" ||
+  user?.role === "ADMIN" ||
+  user?.role === "SUPERADMIN";

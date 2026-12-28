@@ -4,7 +4,7 @@ import { PORT } from "@/config";
 import { closeMailer } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 import { closeRedis } from "@/lib/redis";
-import { seedAdminUser } from "@/modules/auth/auth.service";
+import { seedAdminUser, seedDemoAdminUser } from "@/modules/auth/auth.service";
 import {
   closeKeyExpiryListener,
   startKeyExpiryListener,
@@ -19,6 +19,12 @@ const server = app.listen(PORT, () => {
 
   void seedAdminUser({ logger }).catch((error) => {
     logger.error("admin_seed_failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  });
+
+  void seedDemoAdminUser({ logger }).catch((error) => {
+    logger.error("demo_admin_seed_failed", {
       error: error instanceof Error ? error.message : String(error),
     });
   });

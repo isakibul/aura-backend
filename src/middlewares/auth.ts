@@ -57,12 +57,41 @@ export const requireAuth = async (
       role: user.role,
     };
 
+    if (
+      authenticatedUser.role === "DEMO_ADMIN" &&
+      req.method !== "GET" &&
+      req.method !== "HEAD" &&
+      req.method !== "OPTIONS"
+    ) {
+      return res.status(403).json({
+        message: "Demo Admin accounts are read-only. Changes cannot be saved.",
+      });
+    }
+
     req.user = authenticatedUser;
     res.locals.user = authenticatedUser;
     return next();
   } catch {
     return res.status(401).json({ message: "Unauthorized" });
   }
+};
+
+export const requireAdminViewer = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  if (!req.user) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  if (
+    req.user.role !== "DEMO_ADMIN" &&
+    req.user.role !== "ADMIN" &&
+    req.user.role !== "SUPERADMIN"
+  ) {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+  return next();
 };
 
 export const requireAdmin = (
@@ -72,6 +101,11 @@ export const requireAdmin = (
 ) => {
   if (!req.user) {
     return res.status(401).json({ message: "Unauthorized" });
+  }
+  if (req.user.role === "DEMO_ADMIN") {
+    return res.status(403).json({
+      message: "Demo Admin accounts are read-only. Changes cannot be saved.",
+    });
   }
   if (req.user.role !== "ADMIN" && req.user.role !== "SUPERADMIN") {
     return res.status(403).json({ message: "Forbidden" });

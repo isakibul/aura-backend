@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAdmin, requireAuth } from "@/middlewares/auth";
+import { requireAdmin, requireAdminViewer, requireAuth } from "@/middlewares/auth";
 import { createRateLimiter } from "@/middlewares/rateLimit";
 import {
   changePassword,
@@ -69,7 +69,7 @@ authRouter.post(
   passwordChangeLimiter,
   changePassword,
 );
-authRouter.get("/auth/users", requireAuth, requireAdmin, listUsers);
+authRouter.get("/auth/users", requireAuth, requireAdminViewer, listUsers);
 authRouter.post("/auth/users", requireAuth, requireAdmin, createAuthUser);
 authRouter.patch("/auth/users/:id", requireAuth, requireAdmin, updateAuthUser);
 authRouter.delete("/auth/users/:id", requireAuth, requireAdmin, deleteAuthUser);
