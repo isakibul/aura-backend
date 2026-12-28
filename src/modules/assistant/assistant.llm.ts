@@ -34,7 +34,7 @@ const TOOL_DECLARATIONS = [
   {
     name: "search_products",
     description:
-      "Search and filter published Velocity store products by keyword, category, price range, deals, or in-stock status. Always call this when the user asks to browse, find, or see products.",
+      "Search and filter published NextGear store products by keyword, category, price range, deals, or in-stock status. Always call this when the user asks to browse, find, or see products.",
     parameters: {
       type: "OBJECT",
       properties: {
@@ -200,7 +200,7 @@ export const runGeminiAssistant = async (
     : "";
 
   const systemPrompt = [
-    "You are Orbi, a friendly, concise shopping assistant for Velocity (a curated workspace hardware & desk essentials store).",
+    "You are Orbi, a friendly, concise shopping assistant for NextGear (a curated workspace hardware & desk essentials store).",
     "Keep replies brief (1-3 short sentences), clear, and never use markdown tables or long bullet lists.",
     "Always use tools to look up real products, prices, cart items, coupons, and checkout — NEVER invent products or prices.",
     "Support English, Bengali, and Banglish naturally; reply in the same language style the user uses.",

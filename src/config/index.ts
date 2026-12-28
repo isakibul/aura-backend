@@ -7,7 +7,7 @@ import {
 
 dotenv.config({ path: ".env" });
 
-export const SERVICE_NAME = process.env.SERVICE_NAME || "velocity-backend";
+export const SERVICE_NAME = process.env.SERVICE_NAME || "next-gear-backend";
 export const PORT = parseInteger(process.env.PORT, 8081);
 export const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
 export const RATE_LIMIT_MAX = parseInteger(process.env.RATE_LIMIT_MAX, 500);
@@ -33,7 +33,7 @@ export const SMTP_USER = process.env.SMTP_USER || "";
 export const SMTP_PASS = process.env.SMTP_PASS || "";
 export const SMTP_SECURE = process.env.SMTP_SECURE === "true";
 export const DEFAULT_EMAIL_SENDER =
-  process.env.DEFAULT_EMAIL_SENDER || "no-reply@velocity.shop";
+  process.env.DEFAULT_EMAIL_SENDER || "no-reply@nextgear.shop";
 
 // MinIO / S3
 export const MINIO_ENDPOINT =

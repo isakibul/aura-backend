@@ -82,7 +82,7 @@ export const runLocalAssistant = async (
 
   // 2. Greeting / Help
   if (/^(hi|hello|hey|salam|assalamu|help|what can you do)\b/i.test(lower)) {
-    return "Hi! I'm Orbi, your Velocity shopping assistant. Tell me what workspace gear you're looking for, ask what's on sale, add items to your bag, or say checkout when you're ready to order.";
+    return "Hi! I'm Orbi, your NextGear shopping assistant. Tell me what workspace gear you're looking for, ask what's on sale, add items to your bag, or say checkout when you're ready to order.";
   }
 
   // 3. Checkout / Purchase intent
