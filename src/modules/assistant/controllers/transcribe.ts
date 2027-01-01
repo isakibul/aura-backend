@@ -2,15 +2,26 @@ import type { NextFunction, Request, Response } from "express";
 
 const GROQ_TRANSCRIBE_URL =
   "https://api.groq.com/openai/v1/audio/transcriptions";
-const GROQ_WHISPER_MODEL = "whisper-large-v3-turbo";
+const GROQ_WHISPER_MODEL = "whisper-large-v3";
+
+const EN_PROMPT =
+  "NextGear online store shopping assistant Nexa. Mechanical keyboard, wireless mouse, headphones, Thunderbolt dock, desk lamp, desk mat, laptop stand, 4K webcam, condenser microphone, wireless charging pad, NVMe SSD, monitor light bar, deals, sale, cart, bag, checkout, orders, wishlist.";
+
+const BN_PROMPT =
+  "NextGear অনলাইন শপ অ্যাসিস্ট্যান্ট Nexa। কিবোর্ড, মাউস, হেডফোন, ডেস্ক ল্যাম্প, ওয়েবক্যাম, মাইক্রোফোন, ডিল, অফার, কার্ট, অর্ডার, চেকআউট।";
 
 const SILENCE_HALLUCINATION_RE =
-  /^(thank you\.?|thanks for watching\.?|thanks\.?|you\.?|bye\.?|subtitles by.*|amara\.org.*|\.+|,+|!+|\?+)$/i;
+  /^(thank you\.?|thanks for watching\.?|thanks\.?|you\.?|bye\.?|goodbye\.?|okay\.?|ok\.?|hmm+\.?|uh+\.?|um+\.?|subtitles by.*|amara\.org.*|\.+|,+|!+|\?+)$/i;
+
+// Catches Whisper loop hallucinations like "I'm just I'm just I'm just I'm just"
+const REPETITION_HALLUCINATION_RE =
+  /(\b[\p{L}\p{N}']+(?:\s+[\p{L}\p{N}']+){0,3}\b)(?:[\s,.!?]+\1){2,}/iu;
 
 type WhisperSegment = {
   text?: string;
   no_speech_prob?: number;
   avg_logprob?: number;
+  compression_ratio?: number;
 };
 
 type WhisperVerboseResponse = {
@@ -69,6 +80,9 @@ export const transcribeAudio = async (
     formData.append("temperature", "0");
     if (lang) {
       formData.append("language", lang);
+      formData.append("prompt", lang === "bn" ? BN_PROMPT : EN_PROMPT);
+    } else {
+      formData.append("prompt", EN_PROMPT);
     }
 
     const groqRes = await fetch(GROQ_TRANSCRIBE_URL, {
@@ -77,7 +91,7 @@ export const transcribeAudio = async (
         Authorization: `Bearer ${apiKey}`,
       },
       body: formData,
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(20_000),
     });
 
     if (!groqRes.ok) {
@@ -94,21 +108,32 @@ export const transcribeAudio = async (
     const data = (await groqRes.json()) as WhisperVerboseResponse;
     const segments = Array.isArray(data.segments) ? data.segments : [];
 
-    // Filter out pure silence / low-confidence hallucinations
-    if (
-      segments.length > 0 &&
-      segments.every(
-        (seg) =>
-          (typeof seg.no_speech_prob === "number" &&
-            seg.no_speech_prob > 0.78) ||
-          (typeof seg.avg_logprob === "number" && seg.avg_logprob < -1.15),
-      )
-    ) {
-      return res.status(200).json({ text: "" });
+    // Filter out individual silent, low-confidence, or looping hallucination segments
+    let cleaned = "";
+    if (segments.length > 0) {
+      const validParts = segments
+        .filter((seg) => {
+          const noSpeech =
+            typeof seg.no_speech_prob === "number" && seg.no_speech_prob > 0.72;
+          const lowConf =
+            typeof seg.avg_logprob === "number" && seg.avg_logprob < -1.05;
+          const looping =
+            typeof seg.compression_ratio === "number" &&
+            seg.compression_ratio > 2.2;
+          return !noSpeech && !lowConf && !looping;
+        })
+        .map((seg) => (seg.text || "").trim())
+        .filter(Boolean);
+      cleaned = validParts.join(" ").trim();
+    } else {
+      cleaned = (data.text || "").trim();
     }
 
-    const cleaned = (data.text || "").trim();
-    if (!cleaned || SILENCE_HALLUCINATION_RE.test(cleaned)) {
+    if (
+      !cleaned ||
+      SILENCE_HALLUCINATION_RE.test(cleaned) ||
+      REPETITION_HALLUCINATION_RE.test(cleaned)
+    ) {
       return res.status(200).json({ text: "" });
     }
 
